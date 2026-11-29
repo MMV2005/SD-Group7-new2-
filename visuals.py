@@ -7,6 +7,12 @@ from sprite_assets import load_frames, load_image
 
 from reglages_boutique import dossier_skin
 
+# Multiplicateur appliqué après la mise à l'échelle sur le skin classique.
+SKIN_SCALE = {
+    'jensen': 0.82,
+    'mcgregor': 0.82,
+}
+
 #--- fonds (un par monde) ---
 BACKGROUND_FOLDER = ASSETS / 'world'
 BACKGROUND_SCROLL_FACTOR = 0.20  # Fraction du déplacement utilisée pour le décor.
@@ -55,14 +61,15 @@ class Visuals:
             return
         folder = dossier_skin(skin)
         paths = [folder / f'vol_{i}.png' for i in range(3)]
-        if skin in ('jensen', 'mcgregor'):
+        if skin in SKIN_SCALE:
+            scale = SKIN_SCALE[skin]
             classic = dossier_skin('classic')
             classic_fly = [load_image(classic / f'vol_{i}.png').convert_alpha()
                            for i in range(3)]
-            self.fly_frames = self.load_matched_frames(paths, classic_fly)
+            self.fly_frames = self.load_matched_frames(paths, classic_fly, scale=scale)
             walk_paths = [folder / f'marche_{i}.png' for i in range(3)]
             self.walk_frames = self.load_matched_frames(
-                walk_paths, self.load_walk_frames(classic), walking=True
+                walk_paths, self.load_walk_frames(classic), walking=True, scale=scale
             )
         else:
             self.fly_frames = [load_image(path).convert_alpha() for path in paths]
@@ -84,7 +91,7 @@ class Visuals:
         self.skin = skin
 
     @staticmethod
-    def load_matched_frames(paths, reference, walking=False):
+    def load_matched_frames(paths, reference, walking=False, scale=1.0):
         """Redimensionne chaque PNG original une fois, à la taille finale."""
         sources = []
         pixels = 0
@@ -100,7 +107,7 @@ class Visuals:
         target = sum(pygame.mask.from_surface(frame).count() for frame in reference)
         if not pixels or not target:
             raise ValueError("Silhouette vide lors du calcul de la taille.")
-        ratio = math.sqrt(target / pixels)
+        ratio = math.sqrt(target / pixels) * scale
         scaled = []
         for sprite in sources:
             size = (max(1, round(sprite.get_width() * ratio)),
@@ -402,3 +409,6 @@ class Visuals:
             screen.blit(image, obstacle.rect)
         else:
             screen.blit(obstacle.image, obstacle.rect)
+
+
+
