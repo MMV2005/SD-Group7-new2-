@@ -9,7 +9,8 @@ from sprite_assets import load_frames, load_image
 
 @lru_cache(maxsize=5)
 def portrait(skin):
-    return load_frames([dossier_skin(skin) / "portrait.png"], (198, 172))[0]
+    filename = SKINS[skin].get("portrait", "portrait.png")
+    return load_frames([dossier_skin(skin) / filename], (198, 172))[0]
 
 
 class Arrow:
@@ -109,9 +110,12 @@ def show_shop(window, boutique, image_menu):
         pygame.draw.rect(window, (48, 26, 18), frame.inflate(8, 8))
         pygame.draw.rect(window, (235, 176, 65), frame)
         pygame.draw.rect(window, (63, 40, 27), frame.inflate(-6, -6))
-        pygame.draw.rect(window, (153, 155, 151) if hidden else (28, 64, 49), display)
+        legendary = info.get("rarete") == "legendaire"
+        mystery_background = (166, 119, 43) if legendary else (153, 155, 151)
+        pygame.draw.rect(window, mystery_background if hidden else (28, 64, 49), display)
         if hidden:
-            label("?", display.center, question_font, (72, 76, 73))
+            mark_color = (255, 221, 130) if legendary else (72, 76, 73)
+            label("?", display.center, question_font, mark_color)
         else:
             image = portrait(skin)
             window.blit(image, image.get_rect(center=display.center))

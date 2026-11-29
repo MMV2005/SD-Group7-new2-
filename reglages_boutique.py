@@ -7,6 +7,15 @@ SKINS = {
     "gold": {"nom": "Gold Leprechaun", "prix": 100000},
     "mcgregor": {"nom": "McGregor", "prix": 5000, "mystere": True},
     "jensen": {"nom": "Jensen Huang", "dossier": "jensen huang", "prix": 10000, "mystere": True},
+    "el_professor": {
+        "nom": "El Professor",
+        "dossier": "el professor",
+        "portrait": "portrait.jpg",
+        "frame_start": 1,
+        "prix": 10000,
+        "mystere": True,
+        "rarete": "legendaire",
+    },
 }
 
 

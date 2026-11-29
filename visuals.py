@@ -5,12 +5,13 @@ from reglages_personnages import *
 from transitions import draw_fog
 from sprite_assets import load_frames, load_image
 
-from reglages_boutique import dossier_skin
+from reglages_boutique import SKINS, dossier_skin
 
 # Multiplicateur appliqué après la mise à l'échelle sur le skin classique.
 SKIN_SCALE = {
     'jensen': 0.82,
     'mcgregor': 0.82,
+    'el_professor': 0.82,
 }
 
 #--- fonds (un par monde) ---
@@ -60,14 +61,18 @@ class Visuals:
         if skin == self.skin:
             return
         folder = dossier_skin(skin)
-        paths = [folder / f'vol_{i}.png' for i in range(3)]
+        frame_start = SKINS[skin].get('frame_start', 0)
+        paths = [folder / f'vol_{i}.png' for i in range(frame_start, frame_start + 3)]
         if skin in SKIN_SCALE:
             scale = SKIN_SCALE[skin]
             classic = dossier_skin('classic')
             classic_fly = [load_image(classic / f'vol_{i}.png').convert_alpha()
                            for i in range(3)]
             self.fly_frames = self.load_matched_frames(paths, classic_fly, scale=scale)
-            walk_paths = [folder / f'marche_{i}.png' for i in range(3)]
+            walk_paths = [
+                folder / f'marche_{i}.png'
+                for i in range(frame_start, frame_start + 3)
+            ]
             self.walk_frames = self.load_matched_frames(
                 walk_paths, self.load_walk_frames(classic), walking=True, scale=scale
             )
@@ -75,7 +80,7 @@ class Visuals:
             self.fly_frames = [load_image(path).convert_alpha() for path in paths]
             if len({frame.get_size() for frame in self.fly_frames}) != 1:
                 raise ValueError('Les 3 images vol doivent avoir les mêmes dimensions.')
-            self.walk_frames = self.load_walk_frames(folder)
+            self.walk_frames = self.load_walk_frames(folder, frame_start)
 
         self.fly_masks = [pygame.mask.from_surface(frame) for frame in self.fly_frames]
         self.walk_masks = [pygame.mask.from_surface(frame) for frame in self.walk_frames]
@@ -127,7 +132,7 @@ class Visuals:
         return frames
 
     @staticmethod
-    def load_walk_frames(folder):
+    def load_walk_frames(folder, start_index=0):
         """3 images de marche normalisées sur un canevas commun.
 
         On recadre uniquement les pixels visibles (alpha >= 128), on réduit
@@ -137,7 +142,7 @@ class Visuals:
         originals = []
         bounds = []
         for index in range(3):
-            path = folder / f'marche_{index}.png'
+            path = folder / f'marche_{start_index + index}.png'
             if not path.is_file():
                 raise FileNotFoundError(
                     f"Sprite de marche manquant : {path}. "
