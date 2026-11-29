@@ -64,7 +64,9 @@ LAUNCHERS = {'cannon': ((210, 150), (0.09, 0.53)),
              'flame': ((220, 200), (0.24, 0.59))}
 
 # The jet is active from JET_WARNING until JET_END, measured from spawn (s).
-JET_WARNING, JET_END = 1.5, 2.5                             # The jet starts firing at age 1.5 s and stops at age 2.5 s.
+JET_WARNING, JET_END = 2, 2.5                               # The jet starts firing at age 1.5 s and stops at age 2.5 s.
+LAUNCHER_TRACK_SPEED = 100                                  # vitesse max de suivi vertical du lanceur (px/s)
+LAUNCHER_LOCK_SECONDS = 0.6                                 # durée pendant laquelle le lanceur reste figé avant de tirer (s)
 JET_HEIGHT = 60                                             # Height of the scaled jet pattern (px).
 LASER_SCROLL_SPEED = 500.0                                  # Speed at which the jet pattern moves to the left (px/s).
 LASER_TILE_GAP = 0                                          # Horizontal space between repeated jet tiles (px). Zero joins them edge to edge.

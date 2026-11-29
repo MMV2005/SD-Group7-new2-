@@ -245,8 +245,26 @@ def main():
                 visuals.update_jet(playerRect, thrusting)
 
                 # main.5 : Déplacer les obstacles déjà présents.
+                # Lanceurs encore actifs (avant la fin du tir).
+                launchers = [
+                    h for h in hazards
+                    if h.kind in ('cannon', 'flame') and h.age < JET_END
+                ]
+
+                # Si deux lanceurs sont actifs, aucun ne suit plus le joueur.
+                if len(launchers) > 1:
+                    for launcher in launchers:
+                        launcher.tracking = False
+
                 for obstacle in hazards:
                     obstacle.update(dt, speed, playerRect)
+
+                # Retirer les obstacles sortis ou ayant terminé leur tir.
+                hazards = [
+                    obstacle
+                    for obstacle in hazards
+                    if not obstacle.offscreen()
+                ]
 
                 # Retirer les obstacles sortis ou ayant terminé leur tir.
                 hazards = [

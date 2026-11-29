@@ -404,7 +404,9 @@ class Visuals:
 
             # Clignotement de la ligne avant le tir.
             if obstacle.age < JET_WARNING:
-                if int(obstacle.age * 8) % 2 == 0:
+                locked = obstacle.age >= JET_WARNING - obstacle.lock_time
+                # Clignotante pendant le suivi, continue une fois verrouillée.
+                if locked or int(obstacle.age * 8) % 2 == 0:
                     color = (
                         (255, 205, 70)
                         if obstacle.kind == 'cannon'
