@@ -3,8 +3,7 @@ import math
 import random
 import pygame
 
-from settings import ( WINDOWWIDTH, CEILING, FLOOR, BARREL_GRAVITY, BARREL_SPEED_RANGE, BARREL_JUMP_RANGE, LAUNCHER_HOLD_SECONDS, 
-                      LAUNCHER_FADE_SECONDS, LAUNCHERS, JET_WARNING, JET_END, JET_HEIGHT, LASER_SCROLL_SPEED, LASER_TILE_GAP, MUG_SPIN_SPEED,)
+from settings import *
 
 
 # entities.1 — Shared resources and per-obstacle state.
@@ -115,6 +114,11 @@ class Hazard:
             return 0
         return round(255 * max(0.0, 1.0 - elapsed / LAUNCHER_FADE_SECONDS))
 
+    @property
+    def lock_time(self):
+        # Le verrouillage ne peut jamais dépasser la moitié de l'avertissement,
+        # sinon un JET_WARNING court supprimerait entièrement la phase de suivi.
+        return min(LAUNCHER_LOCK_SECONDS, JET_WARNING / 2)
 
     # entities.3 — Build the jet after the spawning rules have selected a firing height.
     def prepare_jet(self):
@@ -141,6 +145,19 @@ class Hazard:
             self.jet_surface.blit(self.jet_tile, (x, 0))
         self.jet_mask = pygame.mask.from_surface(self.jet_surface)
 
+    # entities.3b — Le lanceur suit la hauteur du joueur avant de se verrouiller.
+    def track_player(self, player_rect, dt):
+        """Suit la hauteur du joueur : vitesse proportionnelle à l'écart, plafonnée."""
+        half = JET_HEIGHT / 2
+        target = max(CEILING + half, min(FLOOR - half, player_rect.centery))
+
+        gap = target - self.y
+        wanted = gap * 8   # gain de 8 par seconde
+        wanted = max(-LAUNCHER_TRACK_SPEED, min(LAUNCHER_TRACK_SPEED, wanted))
+
+        self.y += wanted * dt
+        self.jet_rect.midright = self.muzzle
+
     # entities.4 — Advance one simulation step, then select the matching image and mask.
     def update(self, dt, speed, player_rect):
         first_update = self.age == 0.0
@@ -160,6 +177,11 @@ class Hazard:
         self.age += dt
 
         if self.kind in ('cannon', 'flame'):
+            # Phase de suivi : de l'apparition jusqu'à (JET_WARNING - délai de verrouillage).
+            # Ensuite le lanceur est figé, ce qui laisse au joueur le temps de s'échapper.
+            if self.age < JET_WARNING - self.lock_time:
+                self.track_player(player_rect, dt)
+
             if self.firing:
                 self.refresh_jet()
             self.finished = self.age >= JET_END + LAUNCHER_HOLD_SECONDS + LAUNCHER_FADE_SECONDS
