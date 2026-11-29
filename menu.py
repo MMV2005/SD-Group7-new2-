@@ -184,7 +184,6 @@ def show_menu(window, high_score=0, last_score=None,
     rules_row_height = 36
     max_rules_scroll = max(0, len(rendered_rule_entries) - rules_visible_rows)
     high_score_frame = load_image("wooden_frame", (560, 190))
-    high_score_coin = load_rule_icon("bonus/gold_coin.png", (30, 30))
     high_score_clover = load_rule_icon("bonus/clover.png", (26, 26))
     high_score_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 36)
 
@@ -377,17 +376,9 @@ def show_menu(window, high_score=0, last_score=None,
                 if page == "HIGH SCORE":
                     frame_rect = high_score_frame.get_rect(center=(480, 310))
                     window.blit(high_score_frame, frame_rect)
-                    window.blit(
-                        high_score_clover,
-                        high_score_clover.get_rect(center=(335, 250)),
-                    )
-                    window.blit(
-                        high_score_clover,
-                        high_score_clover.get_rect(center=(625, 250)),
-                    )
-                    draw_text(window, "HIGH SCORE", (480, 250), content_font)
+                    draw_text(window, "HIGH SCORE", (480, 260), content_font)
 
-                    score_box = pygame.Rect(300, 273, 360, 68)
+                    score_box = pygame.Rect(320, 282, 320, 58)
                     pygame.draw.rect(
                         window, (42, 24, 14), score_box, border_radius=8
                     )
@@ -398,21 +389,21 @@ def show_menu(window, high_score=0, last_score=None,
                     score_surface = high_score_font.render(
                         score_text, True, (255, 220, 123)
                     )
-                    if score_surface.get_width() > 270:
+                    if score_surface.get_width() > 230:
                         scaled_height = round(
                             score_surface.get_height()
-                            * 270 / score_surface.get_width()
+                            * 230 / score_surface.get_width()
                         )
                         score_surface = pygame.transform.smoothscale(
-                            score_surface, (270, scaled_height)
+                            score_surface, (230, scaled_height)
                         )
                     window.blit(
-                        high_score_coin,
-                        high_score_coin.get_rect(center=(325, score_box.centery)),
+                        high_score_clover,
+                        high_score_clover.get_rect(center=(344, score_box.centery)),
                     )
                     window.blit(
-                        high_score_coin,
-                        high_score_coin.get_rect(center=(635, score_box.centery)),
+                        high_score_clover,
+                        high_score_clover.get_rect(center=(616, score_box.centery)),
                     )
                     window.blit(
                         score_surface,
