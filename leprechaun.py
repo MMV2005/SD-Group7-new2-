@@ -152,6 +152,8 @@ def main():
                         pause_requested = True
                     if event.key == K_SPACE:
                         thrusting = True
+                    if event.key == K_c and transition is None:
+                        bonuses.activate('clover')
 
                 if event.type == KEYUP:
                     if event.key == K_ESCAPE:
@@ -382,7 +384,8 @@ def main():
                         blocked=gate_pending,
                         dt=dt,
                         interval=GOLD_COIN_INTERVAL if in_gold else COIN_INTERVAL,
-                        gold=in_gold)
+                        gold=in_gold,
+                        magnet=bonuses.remaining('magnet') > 0)
                     coin_count += gained * bonuses.coin_multiplier
 
                     # Son lors de la récupération des pièces.
@@ -401,10 +404,12 @@ def main():
 
             shield = bonuses.remaining('clover')
             beer = bonuses.remaining('beer')
+            magnet = bonuses.remaining('magnet')
             visuals.draw_player(
                 windowSurface, playerRect,
                 shield=shield,
-                beer=beer
+                beer=beer,
+                magnet=magnet
             )
 
             # main.11 : Dessiner le portail pendant son approche.
@@ -424,11 +429,12 @@ def main():
             # Stack active effects under the wooden HUD.
             text_y = CEILING + 3
             for remaining, label, color in (
-                (shield, "Protection pendant", (110, 255, 145)),
-                (beer, "Gravité inversée & pièces ×2", (255, 199, 77)),
+                (magnet, "Magnet", (255, 104, 110)),
+                (shield, "Shield", (110, 255, 145)),
+                (beer, "Reverse gravity & double coins", (255, 199, 77)),
             ):
                 if remaining > 0:
-                    message = f"{label} : {ceil(remaining)} s"
+                    message = f"{label}: {ceil(remaining)} s"
                     text = bonus_font.render(message, False, color)
                     shadow = bonus_font.render(message, False, (38, 26, 20))
                     box = text.get_rect(midtop=(WINDOWWIDTH // 2, text_y))

@@ -105,7 +105,15 @@ GOLD_COIN_INTERVAL = (1.7, 2.0)                             # Shorter delay betw
 # settings.11 — Enabled pickups and their effects. Collecting a timed pickup refreshes its duration.
 GUINNESS_TIME = 8.0                                         # Duration of the beer's double-coin effect (s).
 CLOVER_TIME = 5.0                                           # Duration of the clover shield (s).
+MAGNET_SECONDS = 6.0
+MAGNET_RX, MAGNET_RY, MAGNET_OFFSET = 300, 200, 45
+MAGNET_PULL_SPEED = 1250
 BONUS_DEFINITIONS = {
+    'magnet': {
+        'enabled': True, 'file': ASSETS / 'bonus' / 'magnet.png',
+        'size': (46, 46), 'interval': (14.0, 20.0),
+        'worlds': ('meadow', 'pub', 'cave'),
+        'effect': 'magnet', 'duration': MAGNET_SECONDS,},
     'pot': {
         'enabled': True, 'file': POT_FILE, 'size': POT_SIZE,
         'interval': POT_SPAWN_INTERVAL, 'worlds': ('meadow', 'pub', 'cave'),
@@ -123,7 +131,7 @@ BONUS_DEFINITIONS = {
         'effect': 'shield', 'duration': CLOVER_TIME,}}
 
 # settings.12 — Reserved tuning values retained for compatibility; unused by the current game loop.
-ITEM_INTERVAL = (9.0, 14.0)
+ITEM_INTERVAL = (8.0, 12.0)
 MAGNET_SECONDS = 6.0
 # Reserved horizontal radius, vertical radius and forward offset (px).
 MAGNET_RX, MAGNET_RY, MAGNET_OFFSET = 180, 110, 45
