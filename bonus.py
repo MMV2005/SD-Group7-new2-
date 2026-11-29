@@ -48,6 +48,10 @@ class BonusSpawner:
         if definition['effect'] != 'count':
             self.active[kind] = definition['duration']
 
+    def remaining(self, kind):
+        """Return the time left on a pickup, in seconds."""
+        return self.active.get(kind, 0.0)
+
     @property
     def coin_multiplier(self):
         return max([1] + [self.definitions[k].get('value', 1)

@@ -1,14 +1,20 @@
 {
-  "wallet": 0,
+  "wallet": 1207,
   "owned": [
     "classic"
   ],
   "selected": "classic",
-  "scores": [],
-  "last_score": null,
-  "last_run": "",
+  "scores": [
+    3667,
+    3489,
+    3413,
+    2560,
+    2225
+  ],
+  "last_score": 2225,
+  "last_run": "d35ab1d93dd649008c15ed1daf9a9af9",
   "sound": true,
-  "admin": true,
-  "admin_skin": "jensen",
+  "admin": false,
+  "admin_skin": null,
   "version": 1
 }
