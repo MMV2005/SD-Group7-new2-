@@ -117,7 +117,7 @@ def main():
         bonuses.reset()
 
         gold_remaining = 0.0
-        gold_return_world = 'meadow'
+        gold_return_world = random.choice(['meadow', 'cave', 'pub'])
 
         # Préparation des portails.
         next_portal = next_gate(distance)
