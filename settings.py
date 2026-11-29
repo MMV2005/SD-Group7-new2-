@@ -146,7 +146,7 @@ WHEEL_SEGMENTS = [
     {'label': '+50',     'kind': 'coins',   'value': 50,  'weight': 20},
     {'label': '+1 Luck', 'kind': 'luck',    'value': 1,   'weight': 12},
     {'label': '+100',    'kind': 'coins',   'value': 100, 'weight': 10},
-    {'label': 'Jackpot', 'kind': 'jackpot', 'value': WHEEL_JACKPOT_COINS, 'weight': 10000},
+    {'label': 'Jackpot', 'kind': 'jackpot', 'value': WHEEL_JACKPOT_COINS, 'weight': 2},
     {'label': 'Revive',  'kind': 'revive',  'value': 0,   'weight': 8},
     {'label': '+25',     'kind': 'coins',   'value': 25,  'weight': 25},
     {'label': '+1 Luck', 'kind': 'luck',    'value': 1,   'weight': 12},
