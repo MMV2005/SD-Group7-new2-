@@ -2,6 +2,7 @@ import pygame
 from pathlib import Path
 from collections import deque
 from functools import lru_cache
+from coin_counter import draw_coin_counter
 from menu_boutique import show_shop
 from sauvegarde import Profil
 from sprite_assets import resolve_image_path
@@ -82,9 +83,28 @@ def load_image(name, size, remove_black=False):
     return result
 
 
-def draw_text(window, message, center, font):
-    rendered_text = font.render(str(message), True, (255, 245, 220))
+@lru_cache(maxsize=32)
+def load_rule_icon(path, size):
+    image = pygame.image.load(str(ASSETS_DIR / path)).convert_alpha()
+    image = crop_transparent_margins(image)
+    factor = min(size[0] / image.get_width(), size[1] / image.get_height())
+    image = scale_image(image, factor)
+    result = pygame.Surface(size, pygame.SRCALPHA)
+    result.blit(image, image.get_rect(center=result.get_rect().center))
+    return result
+
+
+def draw_text(window, message, center, font, color=(255, 245, 220)):
+    rendered_text = font.render(str(message), True, color)
     window.blit(rendered_text, rendered_text.get_rect(center=center))
+
+
+def draw_left_text(window, message, position, font):
+    rendered_text = font.render(str(message), True, (255, 245, 220))
+    window.blit(
+        rendered_text,
+        (position[0], position[1] - rendered_text.get_height() // 2),
+    )
 
 
 def show_menu(window, high_score=0, last_score=None,
@@ -93,17 +113,57 @@ def show_menu(window, high_score=0, last_score=None,
 
     clock = pygame.time.Clock()
 
-    font = pygame.font.Font(str(FONTS_DIR / "LowresPixel-Regular.otf"), 22)
+    content_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 22)
+    rules_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 18)
+    item_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 14)
+    description_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 13)
+    scroll_hint_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 11)
     title_font = pygame.font.Font(str(FONTS_DIR / "press_start.ttf"), 20)
     button_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 24)
     small_button_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 14)
+
+    rule_entries = [
+        ("BARREL", "Bounces off the floor in the meadow and pub; jump over it.",
+         "obstacles/wooden_barrel.png"),
+        ("FENCE", "Ground barrier in the meadow; fly over it to avoid a collision.",
+         "obstacles/fence_0.png"),
+        ("ROCKS", "Cave rocks can block the floor, ceiling, or middle of the path.",
+         "obstacles/rock_spike_up.png"),
+        ("GOOSE", "A meadow hazard that flies across your path; avoid contact.",
+         "goose/goose_0.png"),
+        ("RED GOOSE", "Appears after 450 m and follows your height until it passes.",
+         "goose/red_goose_0.png"),
+        ("BAT", "A cave hazard that moves up and down as it crosses the screen.",
+         "bats/bat_1.png"),
+        ("MUG HAZARD", "A spinning pub mug arcs downward after launch; avoid it.",
+         "bonus/beer_mug.png"),
+        ("CANNON", "Pub launcher: a horizontal beam fires after a brief warning.",
+         "shooters/bear_launcher.png"),
+        ("FLAME", "Cave launcher: avoid its horizontal fire beam while it is active.",
+         "shooters/dragon_head.png"),
+        ("COIN", "Adds 1 coin to your run total; an active beer makes it 2.",
+         "bonus/gold_coin.png"),
+        ("BEER PICKUP", "In the pub, doubles collected coins for 6 s; recollect to refresh.",
+         "bonus/beer_mug.png"),
+        ("GOLD POT", "Collect 3 in the meadow, pub, or cave to unlock Gold City.",
+         "bonus/pot_of_gold.png"),
+        ("CLOVER", "Grants 5 s of collision protection; recollect to refresh the shield.",
+         "bonus/clover.png"),
+    ]
+    rendered_rule_entries = [
+        (name, description, load_rule_icon(path, (34, 30)))
+        for name, description, path in rule_entries
+    ]
 
     background = load_image("background", (960, 540))
     title = load_image("title", (540, 170))
     green_button = load_image("green_button", (350, 54))
     wooden_button = load_image("wooden_button", (350, 54))
     small_button = load_image("wooden_button", (180, 38))
-    chest = load_image("chest", (55, 55))
+    coin_source = pygame.image.load(
+        str(ASSETS_DIR / "bonus" / "gold_coin.png")
+    ).convert_alpha()
+    coin_icon = pygame.transform.smoothscale(coin_source, (30, 30))
     coin_panel = load_image("wooden_button", (240, 54))
 
     # Darken the background to make the text easier to read.
@@ -119,6 +179,14 @@ def show_menu(window, high_score=0, last_score=None,
     back_button_rect = pygame.Rect(305, 424, 350, 54)
     sound_button_rect = pygame.Rect(20, 490, 180, 38)
     page = "home"
+    rules_scroll = 0
+    rules_visible_rows = 4
+    rules_row_height = 36
+    max_rules_scroll = max(0, len(rendered_rule_entries) - rules_visible_rows)
+    high_score_frame = load_image("wooden_frame", (560, 190))
+    high_score_coin = load_rule_icon("bonus/gold_coin.png", (30, 30))
+    high_score_clover = load_rule_icon("bonus/clover.png", (26, 26))
+    high_score_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 36)
 
 
     def draw_button(message, rectangle, image):
@@ -134,6 +202,67 @@ def show_menu(window, high_score=0, last_score=None,
 
         draw_text(window, message, rectangle.center, selected_font)
         
+    def draw_rules():
+        panel = pygame.Rect(80, 215, 800, 195)
+        pygame.draw.rect(window, (45, 25, 15), panel)
+        viewport = pygame.Rect(94, 237, 772, 148)
+        draw_left_text(window, "GAME OBJECTS", (viewport.left, 225), rules_font)
+        scroll_hint = scroll_hint_font.render(
+            "SCROLL: WHEEL / UP-DOWN",
+            True,
+            (255, 245, 220),
+        )
+        window.blit(
+            scroll_hint,
+            (panel.right - 12 - scroll_hint.get_width(),
+             225 - scroll_hint.get_height() // 2),
+        )
+
+        pygame.draw.rect(window, (34, 22, 16), viewport)
+        visible_entries = rendered_rule_entries[
+            rules_scroll:rules_scroll + rules_visible_rows
+        ]
+        for index, (name, description, icon) in enumerate(visible_entries):
+            row = pygame.Rect(
+                viewport.left + 2,
+                viewport.top + index * rules_row_height + 1,
+                viewport.width - 14,
+                rules_row_height - 2,
+            )
+            pygame.draw.rect(window, (51, 32, 22), row)
+            center_y = row.centery
+            window.blit(icon, icon.get_rect(midleft=(row.left + 7, center_y)))
+            draw_left_text(window, name, (row.left + 49, center_y), item_font)
+            draw_left_text(
+                window,
+                description,
+                (row.left + 160, center_y),
+                description_font,
+            )
+
+        track = pygame.Rect(viewport.right - 7, viewport.top, 3, viewport.height)
+        pygame.draw.rect(window, (105, 78, 57), track)
+        thumb_height = max(
+            18,
+            round(viewport.height * rules_visible_rows / len(rendered_rule_entries)),
+        )
+        thumb_range = track.height - thumb_height
+        thumb_top = track.top + round(
+            thumb_range * rules_scroll / max(1, max_rules_scroll)
+        )
+        pygame.draw.rect(
+            window,
+            (238, 196, 123),
+            pygame.Rect(track.left - 1, thumb_top, track.width + 2, thumb_height),
+        )
+
+        draw_text(
+            window,
+            "SPACE: Hold to rise; release to fall. Avoid hazards. ESC: Quit.",
+            (panel.centerx, 400),
+            item_font,
+        )
+
     previous_cursor_visibility = pygame.mouse.get_visible()
     pygame.mouse.set_visible(True)
 
@@ -155,7 +284,33 @@ def show_menu(window, high_score=0, last_score=None,
                     if event.key == pygame.K_RETURN and page == "home":
                         return sound_enabled
 
-                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    if page == "RULES AND CONTROLS" and event.key in (
+                        pygame.K_UP, pygame.K_DOWN
+                    ):
+                        direction = -1 if event.key == pygame.K_UP else 1
+                        rules_scroll = max(
+                            0,
+                            min(max_rules_scroll, rules_scroll + direction),
+                        )
+
+                if event.type == pygame.MOUSEWHEEL and page == "RULES AND CONTROLS":
+                    rules_scroll = max(
+                        0,
+                        min(max_rules_scroll, rules_scroll - event.y),
+                    )
+
+                if (
+                    event.type == pygame.MOUSEBUTTONDOWN
+                    and page == "RULES AND CONTROLS"
+                    and event.button in (4, 5)
+                ):
+                    direction = -1 if event.button == 4 else 1
+                    rules_scroll = max(
+                        0,
+                        min(max_rules_scroll, rules_scroll + direction),
+                    )
+
+                elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     if sound_button_rect.collidepoint(event.pos):
                         sound_enabled = not sound_enabled
                         if boutique is not None:
@@ -176,6 +331,8 @@ def show_menu(window, high_score=0, last_score=None,
                                     show_shop(window, boutique, load_image)
                                     break
                                 page = label
+                                if page == "RULES AND CONTROLS":
+                                    rules_scroll = 0
                                 break
 
                     elif back_button_rect.collidepoint(event.pos):
@@ -191,9 +348,14 @@ def show_menu(window, high_score=0, last_score=None,
             # Draw the wooden panel behind the coin counter.
             window.blit(coin_panel, (15, 10))
 
-            # Draw the chest icon and coin count over the panel.
-            window.blit(chest, (20, 10))
-            draw_text(window, f"CHEST: {boutique.pieces if boutique else coins}", (160, 37), button_font)
+            # Keep the coin amount and icon centered as one counter.
+            draw_coin_counter(
+                window,
+                boutique.pieces if boutique else coins,
+                (135, 37),
+                button_font,
+                coin_icon,
+            )
 
             if page == "home":
                 for label, rectangle in buttons:
@@ -212,25 +374,58 @@ def show_menu(window, high_score=0, last_score=None,
                     )
 
             else:
-                pygame.draw.rect(
-                    window, (45, 25, 15), (220, 225, 520, 185)
-                )
-
                 if page == "HIGH SCORE":
-                    lines = [
-                        "HIGH SCORE",
-                        f"{high_score} points",
-                        "Personal best."
-                    ]
+                    frame_rect = high_score_frame.get_rect(center=(480, 310))
+                    window.blit(high_score_frame, frame_rect)
+                    window.blit(
+                        high_score_clover,
+                        high_score_clover.get_rect(center=(335, 250)),
+                    )
+                    window.blit(
+                        high_score_clover,
+                        high_score_clover.get_rect(center=(625, 250)),
+                    )
+                    draw_text(window, "HIGH SCORE", (480, 250), content_font)
+
+                    score_box = pygame.Rect(300, 273, 360, 68)
+                    pygame.draw.rect(
+                        window, (42, 24, 14), score_box, border_radius=8
+                    )
+                    pygame.draw.rect(
+                        window, (238, 181, 82), score_box, width=3, border_radius=8
+                    )
+                    score_text = f"{high_score:,}".replace(",", "'")
+                    score_surface = high_score_font.render(
+                        score_text, True, (255, 220, 123)
+                    )
+                    if score_surface.get_width() > 270:
+                        scaled_height = round(
+                            score_surface.get_height()
+                            * 270 / score_surface.get_width()
+                        )
+                        score_surface = pygame.transform.smoothscale(
+                            score_surface, (270, scaled_height)
+                        )
+                    window.blit(
+                        high_score_coin,
+                        high_score_coin.get_rect(center=(325, score_box.centery)),
+                    )
+                    window.blit(
+                        high_score_coin,
+                        high_score_coin.get_rect(center=(635, score_box.centery)),
+                    )
+                    window.blit(
+                        score_surface,
+                        score_surface.get_rect(center=score_box.center),
+                    )
+                    draw_text(
+                        window,
+                        "PERSONAL BEST",
+                        (480, 365),
+                        small_button_font,
+                    )
                 elif page == "RULES AND CONTROLS":
-                    lines = [
-                        "Avoid the obstacles.",
-                        "Hold SPACE to move up.",
-                        "Release SPACE to move down.",
-                        "Press ESC during the game to quit."
-                    ]
-                for index, line in enumerate(lines):
-                    draw_text(window, line, (480, 255 + index * 36), font)
+                    draw_rules()
 
                 draw_button("BACK", back_button_rect, wooden_button)
 

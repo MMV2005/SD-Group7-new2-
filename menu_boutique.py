@@ -1,6 +1,7 @@
 from functools import lru_cache
 
 import pygame
+from coin_counter import draw_coin_counter
 from reglages_boutique import SKINS, dossier_skin
 from settings import ASSETS
 from sprite_assets import load_frames, load_image
@@ -42,9 +43,10 @@ class Arrow:
 
 def show_shop(window, boutique, image_menu):
     fonts = ASSETS / "fonts"
-    font = pygame.font.Font(str(fonts / "LowresPixel-Regular.otf"), 22)
-    title_font = pygame.font.Font(str(fonts / "press_start.ttf"), 20)
-    question_font = pygame.font.Font(str(fonts / "press_start.ttf"), 72)
+    font = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 22)
+    title_font = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 20)
+    question_font = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 72)
+    skin_name_font = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 16)
     small = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 18)
 
     background = load_image(ASSETS / "menu" / "shop_background.png").convert()
@@ -53,7 +55,8 @@ def show_shop(window, boutique, image_menu):
     veil.fill((15, 9, 3, 40))
     background.blit(veil, (0, 0))
 
-    chest = image_menu("chest", (44, 44))
+    coin_source = load_image(ASSETS / "bonus" / "gold_coin.png").convert_alpha()
+    coin_icon = pygame.transform.smoothscale(coin_source, (30, 30))
     sign = image_menu("title", (292, 92))
     frame = pygame.Rect(361, 94, 238, 244)
     display = pygame.Rect(371, 103, 218, 182)
@@ -62,7 +65,7 @@ def show_shop(window, boutique, image_menu):
     buy = pygame.Rect(355, 350, 250, 49)
     equip = pygame.Rect(355, 403, 250, 49)
     back = pygame.Rect(386, 462, 188, 46)
-    balance = pygame.Rect(10, 10, 202, 49)
+    balance = pygame.Rect(15, 10, 240, 54)
     field = pygame.Rect(704, 476, 168, 42)
     field.midright = (940, 497)
     coin_font = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 24)
@@ -101,8 +104,7 @@ def show_shop(window, boutique, image_menu):
         ink = heading.get_bounding_rect()
         window.blit(heading, (480 - ink.centerx, 54 - ink.centery))
         window.blit(plate("wooden_button", balance.size), balance)
-        window.blit(chest, chest.get_rect(center=(40, balance.centery)))
-        label(f"{boutique.pieces:,}".replace(",", "'"), (128, balance.centery), coin_font)
+        draw_coin_counter(window, boutique.pieces, balance.center, coin_font, coin_icon)
 
         pygame.draw.rect(window, (48, 26, 18), frame.inflate(8, 8))
         pygame.draw.rect(window, (235, 176, 65), frame)
@@ -113,7 +115,7 @@ def show_shop(window, boutique, image_menu):
         else:
             image = portrait(skin)
             window.blit(image, image.get_rect(center=display.center))
-        label("Mystery skin" if hidden else info["nom"], (480, 307))
+        label("Mystery skin" if hidden else info["nom"], (480, 307), skin_name_font)
         label(f"{index + 1} / {len(skins)}", (480, 327), small, (229, 193, 123))
         left.draw(window)
         right.draw(window)

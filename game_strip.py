@@ -14,7 +14,7 @@ from sprite_assets import load_image
 
 # --- game_strip.1 : image et placement -------------------------------------
 HUD_FILE = ASSETS / 'game strip' / 'barre_hud.png'     # bande avec fond transparent
-HUD_FONT = ASSETS / 'fonts' / 'LowresPixel-Regular.otf'
+HUD_FONT = ASSETS / 'fonts' / 'tiny5_duo.ttf'
 HUD_BOTTOM = CEILING        # y du bas du corps en bois de la bande (90 px)
 HUD_TOP_MARGIN = 6          # espace (px) entre le haut de l'écran et le chapeau du lutin
 BODY_BOTTOM = 215           # ligne du bas du corps en bois, en pixels de la bande recadrée
@@ -89,8 +89,6 @@ class GameStrip:
         # Police proportionnelle à la hauteur d'une case.
         self.font_size = round(self.slots['pieces'].height * 0.8)
         self.font = pygame.font.Font(str(HUD_FONT), self.font_size)
-        # Centre vertical d'un chiffre : sert à aligner tous les textes sur la même ligne.
-        self.digit_center_y = self.font.render('0', True, TEXT_COLOR).get_bounding_rect().centery
 
         # Icône du trèfle grisée (calculée une seule fois).
         icon_rect = self._to_screen(CLOVER_ICON)                 # position à l'écran
@@ -135,16 +133,14 @@ class GameStrip:
         """Dessine le texte centré dans la case (centrage sur les pixels réellement dessinés)."""
         surf = self.font.render(text, True, color)
         shadow = self.font.render(text, True, SHADOW_COLOR)
-        ref_y = self.digit_center_y                     # centre vertical d'un chiffre dans la police
         max_w = slot.width - 10
         if surf.get_bounding_rect().width > max_w:      # texte trop long : on le réduit
             k = max_w / surf.get_bounding_rect().width
             new_size = (max(1, round(surf.get_width() * k)), max(1, round(surf.get_height() * k)))
             surf = pygame.transform.smoothscale(surf, new_size)
             shadow = pygame.transform.smoothscale(shadow, new_size)
-            ref_y *= k
         ink = surf.get_bounding_rect()                  # zone réellement dessinée (sans marges)
-        pos = (slot.centerx - ink.centerx, round(slot.centery - ref_y))
+        pos = (slot.centerx - ink.centerx, slot.centery - ink.centery)
         screen.blit(shadow, (pos[0] + 1, pos[1] + 1))
         screen.blit(surf, pos)
 
