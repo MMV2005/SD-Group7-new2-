@@ -29,7 +29,7 @@ def show_game_over(window, score, high_score):
         center=(center_x + 120, center_y + 80)
     )
     title_font = pygame.font.Font(str(FONTS_DIR / "press_start.ttf"), 26)
-    score_font = pygame.font.Font(str(FONTS_DIR / "pixelify.ttf"), 24)
+    score_font = pygame.font.Font(str(FONTS_DIR / "LowresPixel-Regular.otf"), 24)
     button_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 24)
 
     previous_cursor_visibility = pygame.mouse.get_visible()

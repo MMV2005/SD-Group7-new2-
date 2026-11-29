@@ -42,7 +42,7 @@ class Arrow:
 
 def show_shop(window, boutique, image_menu):
     fonts = ASSETS / "fonts"
-    font = pygame.font.Font(str(fonts / "pixelify.ttf"), 22)
+    font = pygame.font.Font(str(fonts / "LowresPixel-Regular.otf"), 22)
     title_font = pygame.font.Font(str(fonts / "press_start.ttf"), 20)
     question_font = pygame.font.Font(str(fonts / "press_start.ttf"), 72)
     small = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 18)
@@ -102,7 +102,7 @@ def show_shop(window, boutique, image_menu):
         window.blit(heading, (480 - ink.centerx, 54 - ink.centery))
         window.blit(plate("wooden_button", balance.size), balance)
         window.blit(chest, chest.get_rect(center=(40, balance.centery)))
-        label(f"{boutique.pieces:,}", (128, balance.centery), coin_font)
+        label(f"{boutique.pieces:,}".replace(",", "'"), (128, balance.centery), coin_font)
 
         pygame.draw.rect(window, (48, 26, 18), frame.inflate(8, 8))
         pygame.draw.rect(window, (235, 176, 65), frame)
@@ -117,7 +117,8 @@ def show_shop(window, boutique, image_menu):
         label(f"{index + 1} / {len(skins)}", (480, 327), small, (229, 193, 123))
         left.draw(window)
         right.draw(window)
-        button(buy, "OWNED" if owned else f"BUY  {info['prix']:,}", not owned, not owned)
+        buy_label = "OWNED" if owned else f"BUY  {info['prix']:,}".replace(",", "'")
+        button(buy, buy_label, not owned, not owned)
         button(equip, "EQUIPPED" if equipped else "EQUIP", owned and not equipped, owned and not equipped)
         button(back, "MENU")
         admin_label = "Exit admin" if boutique.admin else "Admin code"
@@ -178,3 +179,4 @@ def show_shop(window, boutique, image_menu):
                 index = (index + direction) % len(skins)
                 message = ""
         clock.tick(60)
+
