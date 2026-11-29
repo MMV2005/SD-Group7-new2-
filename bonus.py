@@ -11,10 +11,19 @@ class BonusSpawner:
         self.images = {}
         self.masks = {}
         for kind, definition in self.definitions.items():
-            if definition['effect'] not in ('count', 'coin_multiplier', 'shield'):
+            if definition['effect'] not in ('count', 'coin_multiplier', 'shield', 'magnet'):
                 raise ValueError(f"Unknown bonus effect: {definition['effect']}")
             self.images[kind] = load_frames([definition['file']], definition['size'])[0]
             self.masks[kind] = pygame.mask.from_surface(self.images[kind])
+        self.beer_glow = pygame.Surface((86, 86), pygame.SRCALPHA)
+        for radius in range(42, 0, -1):
+            alpha = round(175 * (1 - radius / 43) ** 1.3)
+            pygame.draw.circle(
+                self.beer_glow, (255, 195, 45, alpha), (43, 43), radius
+            )
+        for x, y in ((17, 28), (68, 49)):
+            pygame.draw.line(self.beer_glow, (255, 239, 147), (x - 3, y), (x + 3, y))
+            pygame.draw.line(self.beer_glow, (255, 239, 147), (x, y - 4), (x, y + 4))
         self.reset()
 
     # bonus.2: New game: reset items, counters, and effects.
@@ -45,8 +54,19 @@ class BonusSpawner:
         limit = definition.get('limit')
         count = self.counts[kind] + 1
         self.counts[kind] = min(count, limit) if limit is not None else count
-        if definition['effect'] != 'count':
+        if definition['effect'] not in ('count', 'shield'):
             self.active[kind] = definition['duration']
+
+    def activate(self, kind):
+        """Activate a collected shield bonus, consuming one stored charge."""
+        definition = self.definitions[kind]
+        if definition['effect'] != 'shield':
+            raise ValueError(f"Bonus cannot be activated manually: {kind}")
+        if self.remaining(kind) > 0 or self.counts[kind] <= 0:
+            return False
+        self.counts[kind] -= 1
+        self.active[kind] = definition['duration']
+        return True
 
     def remaining(self, kind):
         """Return the time left on a pickup, in seconds."""
@@ -64,9 +84,9 @@ class BonusSpawner:
 
     @property
     def clover_state(self):
-        if 'clover' in self.active:
+        if self.remaining('clover') > 0 or self.counts.get('clover', 0) > 0:
             return 'trouve'
-        return 'utilise' if self.counts.get('clover', 0) else 'a_trouver'
+        return 'a_trouver'
 
     # bonus.5: Spawn independently of obstacles; avoid initial overlaps.
     def spawn(self, kind, hazards):
@@ -114,4 +134,9 @@ class BonusSpawner:
     # bonus.7: Draw all items using the same method.
     def draw(self, screen):
         for item in self.items:
+            if item['kind'] == 'beer':
+                screen.blit(
+                    self.beer_glow,
+                    self.beer_glow.get_rect(center=item['rect'].center)
+                )
             screen.blit(self.images[item['kind']], item['rect'])

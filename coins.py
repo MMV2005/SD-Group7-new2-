@@ -54,7 +54,11 @@ class CoinSpawner:
         """Creates one coin centered at the given coordinates."""
         rect = pygame.Rect(0, 0, 2 * RADIUS, 2 * RADIUS)  # Create its collision rectangle
         rect.center = (int(x), int(y))  # Position the rectangle around the coin's center
-        self.coins.append({'rect': rect, 'x': float(x)})  # Store the rectangle and exact x position
+        self.coins.append({
+            'rect': rect,
+            'x': float(x),
+            'y': float(rect.centery),
+        })  # Store the exact position for smooth movement and magnet attraction.
 
     def _spawn_wave(self):
         """Creates a wavy row of coins outside the screen."""
@@ -174,7 +178,8 @@ class CoinSpawner:
         else:
             self._spawn_wave()  # Default pattern
 
-    def update(self, player_rect, speed, baddies, blocked=False, dt=1 / FPS, interval=COIN_INTERVAL, gold=False):
+    def update(self, player_rect, speed, baddies, blocked=False, dt=1 / FPS,
+               interval=COIN_INTERVAL, gold=False, magnet=False):
         """
         Updates spawning, movement, collection and removal.
         Returns the number of coins collected during this frame.
@@ -206,7 +211,17 @@ class CoinSpawner:
         # Use a copy so coins can safely be removed while looping
         for coin in self.coins[:]:
             coin['x'] -= speed * dt  # Move the coin to the left
-            coin['rect'].centerx = round(coin['x'])  # Update its collision rectangle
+            if magnet:
+                dx = player_rect.centerx - coin['x']
+                dy = player_rect.centery - coin['y']
+                if ((dx + MAGNET_OFFSET) / MAGNET_RX) ** 2 + (dy / MAGNET_RY) ** 2 <= 1:
+                    fraction = min(
+                        1.0,
+                        MAGNET_PULL_SPEED * dt / max(1, math.hypot(dx, dy))
+                    )
+                    coin['x'] += dx * fraction
+                    coin['y'] += dy * fraction
+            coin['rect'].center = round(coin['x']), round(coin['y'])
 
             if coin['rect'].colliderect(player_rect):  # Check whether the player collects it
                 self.coins.remove(coin)

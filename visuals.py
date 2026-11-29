@@ -307,15 +307,17 @@ class Visuals:
             pygame.draw.ellipse(screen, COIN_FILL, rect)
             pygame.draw.ellipse(screen, COIN_EDGE, rect, 1)
 
-    def draw_bonus_aura(self, screen, rect, shield, beer):
-        """Draw the shield and rising bubbles behind any player skin."""
-        if not (shield or beer):
+    def draw_bonus_aura(self, screen, rect, shield, beer, magnet=0.0):
+        """Draw active bonus auras and effects behind any player skin."""
+        if not (shield or beer or magnet):
             return
         radius = max(rect.width, rect.height) // 2 + 6
         size = 2 * radius + 12
         centre = size // 2
         layer = pygame.Surface((size, size), pygame.SRCALPHA)
         glow = (255, 170, 40) if beer else (72, 240, 119)
+        if magnet:
+            glow = (255, 52, 66)
         for inset, alpha in ((0, 35), (5, 50), (10, 68)):
             pygame.draw.circle(layer, (*glow, alpha), (centre, centre), radius - inset)
         if shield:
@@ -329,11 +331,19 @@ class Visuals:
                 y = centre + radius * (0.8 - 1.6 * phase)
                 pygame.draw.circle(layer, (255, 214, 95, 230),
                                    (round(x), round(y)), 3 + index % 3, 1)
+        if magnet:
+            angle = (MAGNET_SECONDS - magnet) * 3
+            for index in range(9):
+                phase = angle + index * math.tau / 9
+                x = round(centre + radius * math.cos(phase))
+                y = round(centre + radius * math.sin(phase))
+                pygame.draw.circle(layer, (235, 38, 51, 240), (x, y), 4)
+                pygame.draw.circle(layer, (255, 189, 165, 255), (x, y), 2)
         screen.blit(layer, layer.get_rect(center=rect.center))
 
-    def draw_player(self, screen, player_rect, shield=False, beer=0.0):
-        """Dessine l'aura, le jet, puis la pose actuelle du joueur."""
-        self.draw_bonus_aura(screen, player_rect, shield, beer)
+    def draw_player(self, screen, player_rect, shield=False, beer=0.0, magnet=0.0):
+        """Draw active auras, jet particles and the current player frame."""
+        self.draw_bonus_aura(screen, player_rect, shield, beer, magnet)
         self.draw_jet(screen)                  # d'abord les pièces : elles passent derrière le sprite
         screen.blit(self.image, player_rect)
     
