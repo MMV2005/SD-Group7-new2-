@@ -407,12 +407,13 @@ def main():
                     coin_count += reward['coins']
 
                     if reward['revive']:
-                        hazards.clear()                  # supprime l'obstacle fatal
-                        danger_timer = 1.0               # reprise en douceur
+                        hazards.clear()                          # supprime les baddies présents
+                        safe_timer = REVIVE_SAFE_SECONDS         # bloque les spawns ET les collisions
+                        danger_timer = 1.0                       # délai supplémentaire une fois la safe zone finie
                         gravity.reset(playerRect.centery)
                         if 'clover' in bonuses.definitions:
-                            bonuses.collect('clover')    # bouclier 5 s, affiché dans le HUD
-                        continue                         # la partie reprend
+                            bonuses.collect('clover')            # conservé pour l'affichage du bouclier dans le HUD
+                        continue
 
                 topScore = max(topScore, score)
                 break

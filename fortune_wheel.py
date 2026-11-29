@@ -10,12 +10,14 @@ import pygame
 from pygame.locals import *
 from menu import FONTS_DIR, MENU_ASSETS_DIR, MENU_ASSETS_DIR, draw_text, load_image
 
-from settings import (WINDOWWIDTH, WINDOWHEIGHT, FPS, WHEEL_FILE,
-                      WHEEL_POINTER_FILE, WHEEL_DIAMETER, WHEEL_SEGMENTS)
+from settings import (ASSETS, WINDOWWIDTH, WINDOWHEIGHT, FPS, WHEEL_DIAMETER, WHEEL_SEGMENTS)
 from sprite_assets import resolve_image_path
 
 # Chaque segment occupe le même angle (45 degrés pour 8 segments).
 SEGMENT_ANGLE = 360 / len(WHEEL_SEGMENTS)
+WHEEL_DISC_FILE = ASSETS / 'wheel' / 'wheel_disc.png'           
+WHEEL_FRAME_FILE = ASSETS / 'wheel' / 'frame.png'        
+WHEEL_POINTER_FILE = ASSETS / 'wheel' / 'arrow.png'
 
 
 def _scale_keep_ratio(image, target, by='max'):
@@ -37,9 +39,12 @@ class FortuneWheel:
 
     # fb.1 : Chargement des images une seule fois (à appeler avant la boucle du jeu).
     def __init__(self):
-        wheel = pygame.image.load(str(WHEEL_FILE)).convert_alpha()
+        wheel = pygame.image.load(str(WHEEL_DISC_FILE)).convert_alpha()
+        frame = pygame.image.load(str(WHEEL_FRAME_FILE)).convert_alpha()
         pointer = pygame.image.load(str(WHEEL_POINTER_FILE)).convert_alpha()
         self.wheel_img = _scale_keep_ratio(wheel, WHEEL_DIAMETER, 'max')
+        self.frame_img = _scale_keep_ratio(frame, WHEEL_DIAMETER, 'max')    # Le cadre est mis à la MÊME échelle que le disque : les deux images ont
+                                                                            # la même taille de canevas, donc le cadre vient s'ajuster autour du disque.
         self.pointer_img = _scale_keep_ratio(pointer, int(WHEEL_DIAMETER * 0.17), 'width')
 
         self.center = (WINDOWWIDTH // 2, WINDOWHEIGHT // 2 + 10)
@@ -164,22 +169,26 @@ class FortuneWheel:
         if kind == 'coins':
             return f'+{value} coins!'
         if kind == 'luck':
-            return '+1 Luck! Spin again!'
+            return 'Free spin!'
         if kind == 'revive':
             return 'Free revive!'
-        return f'JACKPOT! +{value} coins and a free revive!'
+        return f'JACKPOT! +{value} coins + revive!'
 
     def draw(self, screen):
         screen.blit(self.overlay, (0, 0))
 
-        # rotozoom : rotation lisse ; on recentre car la taille de l'image varie.
+        # Disque : seul élément qui tourne (rotozoom, recentré car la taille varie).
         rotated = pygame.transform.rotozoom(self.wheel_img, self.angle, 1.0)
         screen.blit(rotated, rotated.get_rect(center=self.center))
 
-        # Pointeur fixe en haut, pointe vers le bas.
+        # Cadre FIXE : dessiné après le disque, donc par-dessus, sans rotation.
+        # Il masque aussi le léger débordement du bord du disque.
+        screen.blit(self.frame_img, self.frame_img.get_rect(center=self.center))
+
+        # Pointeur fixe en haut, pointe vers le bas (inchangé).
         top = self.center[1] - WHEEL_DIAMETER // 2
         pointer_rect = self.pointer_img.get_rect(
-            midbottom=(self.center[0], top + int(WHEEL_DIAMETER * self.POINTER_TIP)))
+        midbottom=(self.center[0], top + int(WHEEL_DIAMETER * self.POINTER_TIP)))
         screen.blit(self.pointer_img, pointer_rect)
 
         # Draw the title panel
