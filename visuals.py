@@ -7,11 +7,12 @@ from sprite_assets import load_frames, load_image
 
 from reglages_boutique import SKINS, dossier_skin
 
-# Multiplicateur appliqué après la mise à l'échelle sur le skin classique.
+# Multiplicateurs appliqués après la mise à l'échelle sur le skin classique.
+# Ajuster séparément les tailles en vol et en marche pour chaque skin mystère.
 SKIN_SCALE = {
-    'jensen': 0.82,
-    'mcgregor': 0.82,
-    'el_professor': 0.82,
+    'jensen': {'fly': 0.82, 'walk': 0.82},
+    'mcgregor': {'fly': 0.82, 'walk': 0.80},
+    'el_professor': {'fly': 0.82, 'walk': 0.82},
 }
 
 #--- fonds (un par monde) ---
@@ -64,17 +65,20 @@ class Visuals:
         frame_start = SKINS[skin].get('frame_start', 0)
         paths = [folder / f'vol_{i}.png' for i in range(frame_start, frame_start + 3)]
         if skin in SKIN_SCALE:
-            scale = SKIN_SCALE[skin]
+            scales = SKIN_SCALE[skin]
             classic = dossier_skin('classic')
             classic_fly = [load_image(classic / f'vol_{i}.png').convert_alpha()
                            for i in range(3)]
-            self.fly_frames = self.load_matched_frames(paths, classic_fly, scale=scale)
+            self.fly_frames = self.load_matched_frames(
+                paths, classic_fly, scale=scales['fly']
+            )
             walk_paths = [
                 folder / f'marche_{i}.png'
                 for i in range(frame_start, frame_start + 3)
             ]
             self.walk_frames = self.load_matched_frames(
-                walk_paths, self.load_walk_frames(classic), walking=True, scale=scale
+                walk_paths, self.load_walk_frames(classic), walking=True,
+                scale=scales['walk']
             )
         else:
             self.fly_frames = [load_image(path).convert_alpha() for path in paths]
