@@ -1,7 +1,7 @@
 """game_strip.py - Bande HUD affichée en haut du jeu.
 
 Contenu de la bande (de gauche à droite) :
-    score | pièces | trèfle (à trouver / trouvé / utilisé) | chaudron (0/3) | record
+    score | pièces | trèfle (à trouver / trouvé) | chaudron (0/3) | record
 
 Le BAS DU CORPS EN BOIS de la bande est collé à CEILING (settings.py) : c'est la
 limite haute du joueur, il se cogne donc la tête contre la bande. Les petits
@@ -14,16 +14,16 @@ from sprite_assets import load_image
 
 # --- game_strip.1 : image et placement -------------------------------------
 HUD_FILE = ASSETS / 'game strip' / 'barre_hud.png'     # bande avec fond transparent
+HUD_FONT = ASSETS / 'fonts' / 'LowresPixel-Regular.otf'
 HUD_BOTTOM = CEILING        # y du bas du corps en bois de la bande (90 px)
 HUD_TOP_MARGIN = 6          # espace (px) entre le haut de l'écran et le chapeau du lutin
 BODY_BOTTOM = 215           # ligne du bas du corps en bois, en pixels de la bande recadrée
 
 # --- game_strip.2 : états du trèfle et chaudron ----------------------------
 CLOVER_TO_FIND, CLOVER_FOUND, CLOVER_USED = 'a_trouver', 'trouve', 'utilise'
-CLOVER_TEXT = {CLOVER_TO_FIND: 'À trouver', CLOVER_FOUND: 'Trouvé !', CLOVER_USED: 'Utilisé'}
+CLOVER_TEXT = {CLOVER_TO_FIND: 'To find', CLOVER_FOUND: 'Found!'}
 CLOVER_COLOR = {CLOVER_TO_FIND: (215, 215, 215),
-                CLOVER_FOUND: (150, 255, 150),
-                CLOVER_USED: (170, 170, 170)}
+                CLOVER_FOUND: (150, 255, 150)}
 POT_MAX = 3                                     # chaudron : 0/3, 1/3, ...
 
 # --- game_strip.3 : cases (x1, y1, x2, y2) en pixels de barre_hud.png ------
@@ -88,7 +88,7 @@ class GameStrip:
 
         # Police proportionnelle à la hauteur d'une case.
         self.font_size = round(self.slots['pieces'].height * 0.8)
-        self.font = pygame.font.SysFont(None, self.font_size)
+        self.font = pygame.font.Font(str(HUD_FONT), self.font_size)
         # Centre vertical d'un chiffre : sert à aligner tous les textes sur la même ligne.
         self.digit_center_y = self.font.render('0', True, TEXT_COLOR).get_bounding_rect().centery
 
@@ -97,6 +97,15 @@ class GameStrip:
         local_rect = icon_rect.move(-self.pos[0], -self.pos[1])  # position dans l'image
         self.clover_pos = icon_rect.topleft
         self.clover_dim = self._make_dim(self.image.subsurface(local_rect).copy())
+
+    @property
+    def clover(self):
+        return self._clover
+
+    @clover.setter
+    def clover(self, state):
+        # Une fois consommé, le trèfle peut être retrouvé dans la même partie.
+        self._clover = CLOVER_TO_FIND if state == CLOVER_USED else state
 
     def reset(self):
         """À appeler au début de chaque partie."""
@@ -146,8 +155,7 @@ class GameStrip:
         score  : score de la partie en cours
         coins  : nombre de pièces (coin_count)
         record : meilleur score (topScore)
-        Trèfle et chaudron viennent de self.clover (CLOVER_TO_FIND, CLOVER_FOUND,
-        CLOVER_USED) et self.pot (0 à self.pot_max).
+        Trèfle et chaudron viennent de self.clover (CLOVER_TO_FIND ou CLOVER_FOUND) et self.pot (0 à self.pot_max).
         """
         screen.blit(self.image, self.pos)
 
@@ -169,3 +177,4 @@ class GameStrip:
             screen.blit(self.gold_bar, self.gold_rect.topleft,
                         pygame.Rect(0, 0, width, self.gold_rect.height))
         pygame.draw.rect(screen, (255, 225, 145), self.gold_rect.inflate(4, 4), 2)
+

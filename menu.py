@@ -93,7 +93,7 @@ def show_menu(window, high_score=0, last_score=None,
 
     clock = pygame.time.Clock()
 
-    font = pygame.font.Font(str(FONTS_DIR / "pixelify.ttf"), 22)
+    font = pygame.font.Font(str(FONTS_DIR / "LowresPixel-Regular.otf"), 22)
     title_font = pygame.font.Font(str(FONTS_DIR / "press_start.ttf"), 20)
     button_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 24)
     small_button_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 14)
