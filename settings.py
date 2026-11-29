@@ -101,7 +101,7 @@ GOLD_SPEED = 500.0                                          # Scroll speed durin
 GOLD_COIN_INTERVAL = (1.7, 2.0)                             # Shorter delay between coin groups in the gold world (s).
 
 # settings.11 — Enabled pickups and their effects. Collecting a timed pickup refreshes its duration.
-GUINNESS_TIME = 6.0                                         # Duration of the beer's double-coin effect (s).
+GUINNESS_TIME = 8.0                                         # Duration of the beer's double-coin effect (s).
 CLOVER_TIME = 5.0                                           # Duration of the clover shield (s).
 BONUS_DEFINITIONS = {
     'pot': {
@@ -110,7 +110,7 @@ BONUS_DEFINITIONS = {
         'effect': 'count', 'limit': POT_REQUIRED,},
     
     'beer': {
-        'enabled': True, 'file': ASSETS / 'bonus' / 'beer_mug.png',
+        'enabled': True, 'file': ASSETS / 'bonus' / 'guinness_pint.png',
         'size': (44, 48), 'interval': (12.0, 18.0),
         'worlds': ('pub',),  # The trailing comma makes this a tuple containing one world.
         'effect': 'coin_multiplier', 'duration': GUINNESS_TIME, 'value': 2,},
@@ -121,7 +121,7 @@ BONUS_DEFINITIONS = {
         'effect': 'shield', 'duration': CLOVER_TIME,}}
 
 # settings.12 — Reserved tuning values retained for compatibility; unused by the current game loop.
-ITEM_INTERVAL = (10.0, 15.0)
+ITEM_INTERVAL = (9.0, 14.0)
 MAGNET_SECONDS = 6.0
 # Reserved horizontal radius, vertical radius and forward offset (px).
 MAGNET_RX, MAGNET_RY, MAGNET_OFFSET = 180, 110, 45

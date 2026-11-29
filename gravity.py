@@ -17,18 +17,18 @@ class JetpackPhysics():
         self.y = float(center_y)
         self.velocity = 0.0
 
-    def update(self, thrusting, sprite_height, window_height = None):
-        """Advance the physics by one frame and return the center's vertical position,
-        rounded to an integer (ready to pass to a pygame.Rect)."""
+    def update(self, thrusting, sprite_height, window_height=None, inverted=False):
+        """Avance la physique d'une frame et renvoie la position verticale du centre,
+        arrondie en entier (prête à être donnée à un pygame.Rect)."""
 
-        # 1. Acceleration based on the Space key state
-        if thrusting:
-            self.velocity -= self.thrust
-        else:
-            self.velocity += self.gravity
-
-        # 2. Cap the velocity with clamp (settings.7)
-        self.velocity = clamp(self.velocity, -self.max_rise_speed, self.max_fall_speed)
+        # Reverse both forces and their speed limits while the beer is active.
+        direction = -1 if inverted else 1
+        acceleration = -self.thrust if thrusting else self.gravity
+        self.velocity += direction * acceleration
+        lower, upper = -self.max_rise_speed, self.max_fall_speed
+        if inverted:
+            lower, upper = -upper, -lower
+        self.velocity = clamp(self.velocity, lower, upper)
         # 3. Update the exact (floating-point) position
         self.y += self.velocity
 

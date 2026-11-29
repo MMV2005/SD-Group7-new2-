@@ -2,6 +2,8 @@
 Remplacer ce fichier avec les modules de la même archive.
 Le profil du joueur est conservé dans sauvegarde.json.
 """
+from math import ceil
+
 import pygame, random, sys
 from game_strip import GameStrip
 from pygame.locals import *
@@ -34,7 +36,7 @@ def main():
     pygame.mouse.set_visible(True)
 
     # Set up the fonts.
-    font = pygame.font.SysFont(None, 48)
+    bonus_font = pygame.font.Font(str(ASSETS / "fonts" / "tiny5_duo.ttf"), 22)
 
     # Toute la gestion musicale se trouve dans audio.py.
     audio = Audio()
@@ -115,7 +117,7 @@ def main():
         bonuses.reset()
 
         gold_remaining = 0.0
-        gold_return_world = 'meadow'
+        gold_return_world = random.choice(['meadow', 'cave', 'pub'])
 
         # Préparation des portails.
         next_portal = next_gate(distance)
@@ -217,19 +219,21 @@ def main():
                 # Animation et mouvement du personnage.
                 # Depuis le sol : ESPACE déclenche le décollage.
                 # On conserve la position des pieds en changeant de hitbox.
-                if thrusting and visuals.mode == 'walk':
+                inverted = bonuses.remaining('beer') > 0
+                if (thrusting or inverted) and visuals.mode == 'walk':
                     playerRect = visuals.set_player_mode('fly', playerRect)
                     gravity.reset(playerRect.centery)
 
                 playerRect.centery = gravity.update(
                     thrusting,
                     playerRect.height,
-                    WINDOWHEIGHT
+                    WINDOWHEIGHT,
+                    inverted=inverted,
                 )
 
                 # À l'atterrissage, la pose debout apparaît seulement quand
                 # les pieds atteignent FLOOR, pas selon un Y arbitraire.
-                if (not thrusting and playerRect.bottom >= FLOOR
+                if (not inverted and not thrusting and playerRect.bottom >= FLOOR
                         and gravity.velocity >= 0):
                     if visuals.mode != 'walk':
                         playerRect = visuals.set_player_mode('walk', playerRect)
@@ -377,7 +381,13 @@ def main():
             for obstacle in hazards:
                 visuals.draw_obstacle(windowSurface, obstacle)
 
-            visuals.draw_player(windowSurface, playerRect)
+            shield = bonuses.remaining('clover')
+            beer = bonuses.remaining('beer')
+            visuals.draw_player(
+                windowSurface, playerRect,
+                shield=shield,
+                beer=beer
+            )
 
             # main.11 : Dessiner le portail pendant son approche.
             if portal_x is not None:
@@ -392,6 +402,21 @@ def main():
 
             # main.13 : Dessiner la barre en bois en dernier.
             hud.draw(windowSurface, score, coin_count, max(topScore, score))
+
+            # Stack active effects under the wooden HUD.
+            text_y = CEILING + 3
+            for remaining, label, color in (
+                (shield, "Protection pendant", (110, 255, 145)),
+                (beer, "Gravité inversée & pièces ×2", (255, 199, 77)),
+            ):
+                if remaining > 0:
+                    message = f"{label} : {ceil(remaining)} s"
+                    text = bonus_font.render(message, False, color)
+                    shadow = bonus_font.render(message, False, (38, 26, 20))
+                    box = text.get_rect(midtop=(WINDOWWIDTH // 2, text_y))
+                    windowSurface.blit(shadow, box.move(2, 2))
+                    windowSurface.blit(text, box)
+                    text_y += bonus_font.get_linesize()
 
             # main.13b : Jauge dorée ; le timer est déjà figé pendant la pause.
             if world == 'gold' and transition is None:

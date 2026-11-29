@@ -1,18 +1,18 @@
 {
-  "wallet": 188963,
+  "wallet": 1207,
   "owned": [
     "classic"
   ],
   "selected": "classic",
   "scores": [
-    4441,
-    3502,
-    2066,
-    2053,
-    1946
+    3667,
+    3489,
+    3413,
+    2560,
+    2225
   ],
-  "last_score": 1946,
-  "last_run": "d5f6ab0bd77f462c8e727dcf27f9004e",
+  "last_score": 2225,
+  "last_run": "d35ab1d93dd649008c15ed1daf9a9af9",
   "sound": true,
   "admin": false,
   "admin_skin": null,

@@ -307,8 +307,33 @@ class Visuals:
             pygame.draw.ellipse(screen, COIN_FILL, rect)
             pygame.draw.ellipse(screen, COIN_EDGE, rect, 1)
 
-    def draw_player(self, screen, player_rect):
-        """Dessine le jet, puis la pose actuelle du joueur."""
+    def draw_bonus_aura(self, screen, rect, shield, beer):
+        """Draw the shield and rising bubbles behind any player skin."""
+        if not (shield or beer):
+            return
+        radius = max(rect.width, rect.height) // 2 + 6
+        size = 2 * radius + 12
+        centre = size // 2
+        layer = pygame.Surface((size, size), pygame.SRCALPHA)
+        glow = (255, 170, 40) if beer else (72, 240, 119)
+        for inset, alpha in ((0, 35), (5, 50), (10, 68)):
+            pygame.draw.circle(layer, (*glow, alpha), (centre, centre), radius - inset)
+        if shield:
+            pygame.draw.circle(layer, (96, 255, 142, 225), (centre, centre), radius, 3)
+        if beer:
+            # The bonus timer also drives the bubbles, so pausing freezes them.
+            for index in range(8):
+                phase = ((GUINNESS_TIME - beer) * 0.7 + index / 8) % 1
+                side = 1 if index % 2 else -1
+                x = centre + side * (radius * 0.78 + 4 * math.sin(phase * math.tau))
+                y = centre + radius * (0.8 - 1.6 * phase)
+                pygame.draw.circle(layer, (255, 214, 95, 230),
+                                   (round(x), round(y)), 3 + index % 3, 1)
+        screen.blit(layer, layer.get_rect(center=rect.center))
+
+    def draw_player(self, screen, player_rect, shield=False, beer=0.0):
+        """Dessine l'aura, le jet, puis la pose actuelle du joueur."""
+        self.draw_bonus_aura(screen, player_rect, shield, beer)
         self.draw_jet(screen)                  # d'abord les pièces : elles passent derrière le sprite
         screen.blit(self.image, player_rect)
     
@@ -409,6 +434,3 @@ class Visuals:
             screen.blit(image, obstacle.rect)
         else:
             screen.blit(obstacle.image, obstacle.rect)
-
-
-
