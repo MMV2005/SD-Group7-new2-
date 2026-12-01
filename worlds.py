@@ -2,12 +2,11 @@
 import random
 
 from entities import Hazard
-from settings import (WIDTH, PORTAL_MIN, PORTAL_MAX, MEADOW_HEIGHTS, PUB_HEIGHTS, LAUNCHER_MIN_DISTANCE, TWO_OBSTACLES_DISTANCE, 
-                      THREE_OBSTACLES_DISTANCE, OBSTACLE_GAP_MIN, OBSTACLE_GAP_SECONDS, LAUNCHER_MIX_DISTANCE, MAX_LAUNCHERS, LAUNCHER_VERTICAL_GAP)
+from settings import (WIDTH, PORTAL_MIN, PORTAL_MAX, MEADOW_HEIGHTS, PUB_HEIGHTS, LAUNCHER_MIN_DISTANCE, TWO_OBSTACLES_DISTANCE, THREE_OBSTACLES_DISTANCE, OBSTACLE_GAP_MIN, OBSTACLE_GAP_SECONDS, LAUNCHER_MIX_DISTANCE, MAX_LAUNCHERS, LAUNCHER_VERTICAL_GAP)
 
 
 # worlds.1 — Display names and destinations available through ordinary portals.
-NAMES = {"meadow": "LES PRAIRIES", "pub": "LE PUB", "cave": "LA GROTTE DU DRAGON", "gold": "LA CITE D'OR"}
+NAMES = {"meadow": "THE MEADOW", "pub": "THE PUB", "cave": "THE DRAGON CAVE", "gold": "THE GOLD CITY"}
 # Ordinary portals choose from these three worlds. Pots unlock the gold world.
 NORMAL_WORLDS = ("meadow", "pub", "cave")
 
@@ -62,7 +61,7 @@ def new_hazard(world, distance):
 
 # worlds.5 — Return an allowed candidate, or None so the main loop can retry.
 def next_hazard(world, distance, hazards, speed):
-    """Keep player_x in the public signature used by the main loop."""
+    """Return a permitted hazard candidate, or None when spawning must wait."""
     if world == "gold":  # Keep the bonus world free of hazards.
         return None
 
@@ -87,7 +86,7 @@ def next_hazard(world, distance, hazards, speed):
     candidate = new_hazard(world, distance)
 
     if candidate.kind in ("cannon", "flame"):
-        if hazards and not mixed:  # An incoming launcher needs an empty screen before 7,000 m.
+        if hazards and not mixed:  # Before the mixing threshold, launchers need an empty screen.
             return None
         if len(launchers) >= MAX_LAUNCHERS:
             return None

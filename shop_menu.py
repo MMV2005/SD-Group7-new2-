@@ -2,7 +2,7 @@ from functools import lru_cache
 
 import pygame
 from coin_counter import draw_coin_counter
-from reglages_boutique import SKINS, dossier_skin
+from shop_settings import SKINS, skin_folder
 from settings import ASSETS
 from sprite_assets import load_frames, load_image
 
@@ -10,18 +10,14 @@ from sprite_assets import load_frames, load_image
 @lru_cache(maxsize=5)
 def portrait(skin):
     filename = SKINS[skin].get("portrait", "portrait.png")
-    return load_frames([dossier_skin(skin) / filename], (198, 172))[0]
+    return load_frames([skin_folder(skin) / filename], (198, 172))[0]
 
 
 class Arrow:
-    """Flèche en bois cerclée de laiton ; les coins transparents ignorent le clic."""
+    """Draw a brass-trimmed wooden arrow; transparent pixels do not receive clicks."""
     def __init__(self, center, left=False):
         image = pygame.Surface((68, 50), pygame.SRCALPHA)
-        for color, points in (
-            ("#382212", [(2,13),(35,13),(35,1),(66,24),(66,28),(35,49),(35,38),(2,38)]),
-            ("#d59a40", [(4,15),(38,15),(38,6),(62,25),(38,43),(38,35),(4,35)]),
-            ("#784016", [(7,18),(41,18),(41,12),(56,25),(41,37),(41,32),(7,32)]),
-        ):
+        for color, points in (("#382212", [(2,13),(35,13),(35,1),(66,24),(66,28),(35,49),(35,38),(2,38)]), ("#d59a40", [(4,15),(38,15),(38,6),(62,25),(38,43),(38,35),(4,35)]), ("#784016", [(7,18),(41,18),(41,12),(56,25),(41,37),(41,32),(7,32)]),):
             pygame.draw.polygon(image, color, points)
         pygame.draw.line(image, "#f4cf87", (7,16), (38,16), 2)
         pygame.draw.line(image, "#9e6029", (14,24), (44,24), 2)
@@ -33,16 +29,14 @@ class Arrow:
         self.highlight.fill((30, 24, 12), special_flags=pygame.BLEND_RGB_ADD)
 
     def hit(self, pos):
-        return self.rect.collidepoint(pos) and self.mask.get_at(
-            (pos[0] - self.rect.x, pos[1] - self.rect.y)
-        )
+        return self.rect.collidepoint(pos) and self.mask.get_at((pos[0] - self.rect.x, pos[1] - self.rect.y))
 
     def draw(self, window):
         image = self.highlight if self.hit(pygame.mouse.get_pos()) else self.image
         window.blit(image, self.rect)
 
 
-def show_shop(window, boutique, image_menu):
+def show_shop(window, profile, image_menu):
     fonts = ASSETS / "fonts"
     font = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 22)
     title_font = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 20)
@@ -72,7 +66,7 @@ def show_shop(window, boutique, image_menu):
     coin_font = pygame.font.Font(str(fonts / "tiny5_duo.ttf"), 24)
     clock = pygame.time.Clock()
     skins = list(SKINS)
-    index = skins.index(boutique.equipe)
+    index = skins.index(profile.active_skin)
     code = message = ""
     editing = False
 
@@ -95,22 +89,22 @@ def show_shop(window, boutique, image_menu):
     while True:
         skin = skins[index]
         info = SKINS[skin]
-        owned = boutique.disponible(skin)
-        equipped = skin == boutique.equipe
-        hidden = info.get("mystere", False) and not owned
+        owned = profile.is_skin_available(skin)
+        equipped = skin == profile.active_skin
+        hidden = info.get("mystery", False) and not owned
         window.blit(background, (0, 0))
         window.blit(sign, sign.get_rect(midtop=(480, 0)))
-        # Centre optique de la planche sous le chapeau.
+        # Center the sign optically below the hat.
         heading = title_font.render("SKINS", True, (255, 245, 217))
         ink = heading.get_bounding_rect()
         window.blit(heading, (480 - ink.centerx, 54 - ink.centery))
         window.blit(plate("wooden_button", balance.size), balance)
-        draw_coin_counter(window, boutique.pieces, balance.center, coin_font, coin_icon)
+        draw_coin_counter(window, profile.wallet, balance.center, coin_font, coin_icon)
 
         pygame.draw.rect(window, (48, 26, 18), frame.inflate(8, 8))
         pygame.draw.rect(window, (235, 176, 65), frame)
         pygame.draw.rect(window, (63, 40, 27), frame.inflate(-6, -6))
-        legendary = info.get("rarete") == "legendaire"
+        legendary = info.get("rarity") == "legendary"
         mystery_background = (166, 119, 43) if legendary else (153, 155, 151)
         pygame.draw.rect(window, mystery_background if hidden else (28, 64, 49), display)
         if hidden:
@@ -119,18 +113,18 @@ def show_shop(window, boutique, image_menu):
         else:
             image = portrait(skin)
             window.blit(image, image.get_rect(center=display.center))
-        label("Mystery skin" if hidden else info["nom"], (480, 307), skin_name_font)
+        label("Mystery skin" if hidden else info["name"], (480, 307), skin_name_font)
         label(f"{index + 1} / {len(skins)}", (480, 327), small, (229, 193, 123))
         left.draw(window)
         right.draw(window)
-        buy_label = "OWNED" if owned else f"BUY  {info['prix']:,}".replace(",", "'")
+        buy_label = "OWNED" if owned else f"BUY  {info['price']:,}".replace(",", "'")
         button(buy, buy_label, not owned, not owned)
         button(equip, "EQUIPPED" if equipped else "EQUIP", owned and not equipped, owned and not equipped)
         button(back, "MENU")
-        admin_label = "Exit admin" if boutique.admin else "Admin code"
+        admin_label = "Exit admin" if profile.admin else "Admin code"
         if editing:
             admin_label = "*" * len(code) or "Code + Enter"
-        button(field, admin_label, green=editing or boutique.admin, face=small)
+        button(field, admin_label, green=editing or profile.admin, face=small)
         if message:
             image = font.render(message, True, (255, 244, 212))
             rect = image.get_rect(midbottom=(480, 538))
@@ -144,10 +138,10 @@ def show_shop(window, boutique, image_menu):
                 raise SystemExit
             direction = 0
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                editing = field.collidepoint(event.pos) and not boutique.admin
-                if field.collidepoint(event.pos) and boutique.admin:
-                    boutique.sortir_admin()
-                    index = skins.index(boutique.equipe)
+                editing = field.collidepoint(event.pos) and not profile.admin
+                if field.collidepoint(event.pos) and profile.admin:
+                    profile.disable_admin_mode()
+                    index = skins.index(profile.active_skin)
                     message = "Player mode"
                     continue
                 if back.collidepoint(event.pos):
@@ -157,10 +151,10 @@ def show_shop(window, boutique, image_menu):
                 elif right.hit(event.pos):
                     direction = 1
                 elif equip.collidepoint(event.pos):
-                    boutique.equiper(skins[index])
+                    profile.equip_skin(skins[index])
                     message = ""
                 elif buy.collidepoint(event.pos):
-                    message = boutique.acheter(skins[index])
+                    message = profile.buy_skin(skins[index])
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     if editing:
@@ -170,14 +164,14 @@ def show_shop(window, boutique, image_menu):
                     return
                 if editing:
                     if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-                        message = boutique.debloquer(code)
+                        message = profile.unlock_admin_mode(code)
                         editing = False
                         code = ""
                     elif event.key == pygame.K_BACKSPACE:
                         code = code[:-1]
                     elif event.unicode.isprintable() and len(code) < 16:
                         code += event.unicode
-                elif event.key == pygame.K_a and not boutique.admin:
+                elif event.key == pygame.K_a and not profile.admin:
                     editing = True
                 elif event.key in (pygame.K_LEFT, pygame.K_RIGHT):
                     direction = -1 if event.key == pygame.K_LEFT else 1
@@ -185,4 +179,3 @@ def show_shop(window, boutique, image_menu):
                 index = (index + direction) % len(skins)
                 message = ""
         clock.tick(60)
-

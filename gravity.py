@@ -17,9 +17,8 @@ class JetpackPhysics():
         self.y = float(center_y)
         self.velocity = 0.0
 
-    def update(self, thrusting, sprite_height, window_height=None, inverted=False):
-        """Avance la physique d'une frame et renvoie la position verticale du centre,
-        arrondie en entier (prête à être donnée à un pygame.Rect)."""
+    def update(self, thrusting, sprite_height, inverted=False):
+        """Advance one frame and return the rounded vertical center for a pygame.Rect."""
 
         # Reverse both forces and their speed limits while the beer is active.
         direction = -1 if inverted else 1

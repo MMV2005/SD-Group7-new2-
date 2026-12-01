@@ -1,7 +1,7 @@
 """Shared configuration for the game. Distances use metres; screen coordinates use pixels."""
 from pathlib import Path
 
-from reglages_personnages import *  # Other modules import character settings through this module.
+from character_settings import *  # Other modules import character settings through this module.
 
 # settings.1 — Locate resources relative to this file.
 # Use the folder containing settings.py, even when the game starts from another directory.
@@ -60,13 +60,12 @@ BARREL_JUMP_RANGE = (220.0, 500.0)                          # Range of upward la
 MUG_SPIN_SPEED = 210.0                                      # Rotation speed of a flying mug (degrees/s).
 
 # settings.8 — Launcher sprite bounds and muzzle location as fractions of width and height.
-LAUNCHERS = {'cannon': ((210, 150), (0.09, 0.53)),
-             'flame': ((220, 200), (0.24, 0.59))}
+LAUNCHERS = {'cannon': ((210, 150), (0.09, 0.53)), 'flame': ((220, 200), (0.24, 0.59))}
 
 # The jet is active from JET_WARNING until JET_END, measured from spawn (s).
-JET_WARNING, JET_END = 2, 2.5                               # The jet starts firing at age 1.5 s and stops at age 2.5 s.
-LAUNCHER_TRACK_SPEED = 100                                  # vitesse max de suivi vertical du lanceur (px/s)
-LAUNCHER_LOCK_SECONDS = 0.6                                 # durée pendant laquelle le lanceur reste figé avant de tirer (s)
+JET_WARNING, JET_END = 2, 2.5                               # The jet fires from age 2.0 s until age 2.5 s.
+LAUNCHER_TRACK_SPEED = 100                                  # Maximum vertical tracking speed (px/s).
+LAUNCHER_LOCK_SECONDS = 0.6                                 # Time the launcher stays locked before firing (s).
 JET_HEIGHT = 60                                             # Height of the scaled jet pattern (px).
 LASER_SCROLL_SPEED = 500.0                                  # Speed at which the jet pattern moves to the left (px/s).
 LASER_TILE_GAP = 0                                          # Horizontal space between repeated jet tiles (px). Zero joins them edge to edge.
@@ -83,15 +82,8 @@ LAUNCHER_VERTICAL_GAP = 150                                 # Minimum distance b
 # settings.9 — Maximum sprite bounds; each fence variant gets its own lookup key.
 # Each width-height pair sets the bounds for one fence variant (px).
 FENCE_SIZES = ((112, 72), (208, 72), (112, 112), (208, 112))
-OBSTACLE_SIZES = {
-    'goose': (100, 90), 'red_goose': (100, 90), 'bat': (85, 60),
-    'barrel': (80, 72), 'mug': (44, 48),
-    'rock_floor': (88, 143), 'rock_ceiling': (88, 143),
-    'rock_horizontal': (160, 60), 'rock_vertical': (52, 138),
-    'rock_diagonal': (145, 132),
-    'cannon': LAUNCHERS['cannon'][0], 'flame': LAUNCHERS['flame'][0],
-    # Build fence_0 through fence_3 from the four sizes above.
-    **{f'fence_{i}': size for i, size in enumerate(FENCE_SIZES)}}
+# Build fence_0 through fence_3 from the four sizes above.
+OBSTACLE_SIZES = {'goose': (100, 90), 'red_goose': (100, 90), 'bat': (85, 60), 'barrel': (80, 72), 'mug': (44, 48), 'rock_floor': (88, 143), 'rock_ceiling': (88, 143), 'rock_horizontal': (160, 60), 'rock_vertical': (52, 138), 'rock_diagonal': (145, 132), 'cannon': LAUNCHERS['cannon'][0], 'flame': LAUNCHERS['flame'][0], **{f'fence_{i}': size for i, size in enumerate(FENCE_SIZES)}}
 
 # settings.10 — Gold world: entry requirement, pot sprite, spawn timing and bonus-world pace.
 POT_REQUIRED = 3                                            # Number of pots needed to enter the gold world.
@@ -106,34 +98,13 @@ GOLD_COIN_INTERVAL = (1.7, 2.0)                             # Shorter delay betw
 GUINNESS_TIME = 8.0                                         # Duration of the beer's double-coin effect (s).
 CLOVER_TIME = 5.0                                           # Duration of the clover shield (s).
 MAGNET_SECONDS = 6.0
-MAGNET_RX, MAGNET_RY, MAGNET_OFFSET = 300, 200, 45
 MAGNET_PULL_SPEED = 1250
-BONUS_DEFINITIONS = {
-    'magnet': {
-        'enabled': True, 'file': ASSETS / 'bonus' / 'magnet.png',
-        'size': (46, 46), 'interval': (14.0, 20.0),
-        'worlds': ('meadow', 'pub', 'cave'),
-        'effect': 'magnet', 'duration': MAGNET_SECONDS,},
-    'pot': {
-        'enabled': True, 'file': POT_FILE, 'size': POT_SIZE,
-        'interval': POT_SPAWN_INTERVAL, 'worlds': ('meadow', 'pub', 'cave'),
-        'effect': 'count', 'limit': POT_REQUIRED,},
-    
-    'beer': {
-        'enabled': True, 'file': ASSETS / 'bonus' / 'guinness_pint.png',
-        'size': (44, 48), 'interval': (12.0, 18.0),
-        'worlds': ('pub',),  # The trailing comma makes this a tuple containing one world.
-        'effect': 'coin_multiplier', 'duration': GUINNESS_TIME, 'value': 2,},
-    'clover': {
-        'enabled': True, 'file': ASSETS / 'bonus' / 'clover.png',
-        'size': (44, 44), 'interval': (15.0, 22.0),
-        'worlds': ('meadow', 'pub', 'cave'),
-        'effect': 'shield', 'duration': CLOVER_TIME,}}
+# Keep single-world entries as tuples; the trailing comma in ('pub',) is significant.
+BONUS_DEFINITIONS = {'magnet': {'enabled': True, 'file': ASSETS / 'bonus' / 'magnet.png', 'size': (46, 46), 'interval': (14.0, 20.0), 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'magnet', 'duration': MAGNET_SECONDS,}, 'pot': {'enabled': True, 'file': POT_FILE, 'size': POT_SIZE, 'interval': POT_SPAWN_INTERVAL, 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'count', 'limit': POT_REQUIRED,}, 'beer': {'enabled': True, 'file': ASSETS / 'bonus' / 'guinness_pint.png', 'size': (44, 48), 'interval': (12.0, 18.0), 'worlds': ('pub',), 'effect': 'coin_multiplier', 'duration': GUINNESS_TIME, 'value': 2,}, 'clover': {'enabled': True, 'file': ASSETS / 'bonus' / 'clover.png', 'size': (44, 44), 'interval': (15.0, 22.0), 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'shield', 'duration': CLOVER_TIME,}}
 
 # settings.12 — Reserved tuning values retained for compatibility; unused by the current game loop.
 ITEM_INTERVAL = (8.0, 12.0)
-MAGNET_SECONDS = 6.0
-# Reserved horizontal radius, vertical radius and forward offset (px).
+# Preserve the effective magnet ellipse: the later assignment used 180 × 110 px, not 300 × 200 px.
 MAGNET_RX, MAGNET_RY, MAGNET_OFFSET = 180, 110, 45
 REVIVE_COSTS = (50, 100)                                    # Reserved prices for the first and second revives, in coins.
 POT_TIME = 7.0
@@ -141,27 +112,17 @@ PAIR_DISTANCE = 800                                         # Older pair thresho
 MIN_REACTION_SECONDS = 0.80
 BARREL_BOUNCES = (220, 480)
 LAUNCHER_EVERY = 6                                          # Reserved obstacle count. The current spawn rules draw launchers randomly.
-LAUNCHER_BY_WORLD = {'pub': 'cannon',
-                      'cave': 'flame'}
+LAUNCHER_BY_WORLD = {'pub': 'cannon', 'cave': 'flame'}
 
-# settings.13 — Roue de la fortune (affichée juste avant le Game Over).
-WHEEL_GOLD_VISITS_REQUIRED = 1                       # Passages en cité d'or (par partie) pour débloquer la roue.
-WHEEL_DIAMETER = 400                                 # Diamètre de la roue à l'écran (px).
-WHEEL_JACKPOT_COINS = 300                            # Pièces gagnées avec le jackpot (en plus du revive).
+# settings.13 — Fortune wheel shown just before Game Over.
+WHEEL_GOLD_VISITS_REQUIRED = 1                       # Gold-world visits per run required to show the wheel.
+WHEEL_DIAMETER = 400                                 # Wheel diameter on screen (px).
+WHEEL_JACKPOT_COINS = 300                            # Coins awarded by the jackpot, in addition to the revive.
 REVIVE_SAFE_SECONDS = 2.0
 
-# ORDRE = celui de l'image, dans le sens horaire en partant du haut. Ne pas le changer.
-# weight = poids de tirage ; la probabilité d'un segment est weight / somme des poids (ici 100).
-WHEEL_SEGMENTS = [
-    {'label': '+50',     'kind': 'coins',   'value': 50,  'weight': 20},
-    {'label': '+1 Luck', 'kind': 'luck',    'value': 1,   'weight': 12},
-    {'label': '+100',    'kind': 'coins',   'value': 100, 'weight': 10},
-    {'label': 'Jackpot', 'kind': 'jackpot', 'value': WHEEL_JACKPOT_COINS, 'weight': 2},
-    {'label': 'Revive',  'kind': 'revive',  'value': 0,   'weight': 8},
-    {'label': '+25',     'kind': 'coins',   'value': 25,  'weight': 25},
-    {'label': '+1 Luck', 'kind': 'luck',    'value': 1,   'weight': 12},
-    {'label': '+75',     'kind': 'coins',   'value': 75,  'weight': 11},
-]
+# Keep this order aligned with the image, clockwise from the top.
+# A segment's probability is its weight divided by the sum of all weights (100).
+WHEEL_SEGMENTS = [{'label': '+50',     'kind': 'coins',   'value': 50,  'weight': 20}, {'label': '+1 Luck', 'kind': 'luck',    'value': 1,   'weight': 12}, {'label': '+100',    'kind': 'coins',   'value': 100, 'weight': 10}, {'label': 'Jackpot', 'kind': 'jackpot', 'value': WHEEL_JACKPOT_COINS, 'weight': 2}, {'label': 'Revive',  'kind': 'revive',  'value': 0,   'weight': 8}, {'label': '+25',     'kind': 'coins',   'value': 25,  'weight': 25}, {'label': '+1 Luck', 'kind': 'luck',    'value': 1,   'weight': 12}, {'label': '+75',     'kind': 'coins',   'value': 75,  'weight': 11},]
 
 def clamp(number, minimum, maximum):
     """Return the nearest bound when the number lies outside the interval."""

@@ -18,9 +18,7 @@ class BonusSpawner:
         self.beer_glow = pygame.Surface((86, 86), pygame.SRCALPHA)
         for radius in range(42, 0, -1):
             alpha = round(175 * (1 - radius / 43) ** 1.3)
-            pygame.draw.circle(
-                self.beer_glow, (255, 195, 45, alpha), (43, 43), radius
-            )
+            pygame.draw.circle(self.beer_glow, (255, 195, 45, alpha), (43, 43), radius)
         for x, y in ((17, 28), (68, 49)):
             pygame.draw.line(self.beer_glow, (255, 239, 147), (x - 3, y), (x + 3, y))
             pygame.draw.line(self.beer_glow, (255, 239, 147), (x, y - 4), (x, y + 4))
@@ -74,27 +72,24 @@ class BonusSpawner:
 
     @property
     def coin_multiplier(self):
-        return max([1] + [self.definitions[k].get('value', 1)
-                          for k in self.active
-                          if self.definitions[k]['effect'] == 'coin_multiplier'])
+        return max([1] + [self.definitions[k].get('value', 1) for k in self.active if self.definitions[k]['effect'] == 'coin_multiplier'])
 
     @property
     def invincible(self):
         return any(self.definitions[k]['effect'] == 'shield' for k in self.active)
 
     @property
-    def clover_state(self):
+    def clover_status(self):
         if self.remaining('clover') > 0 or self.counts.get('clover', 0) > 0:
-            return 'trouve'
-        return 'a_trouver'
+            return 'found'
+        return 'to_find'
 
     # bonus.5: Spawn independently of obstacles; avoid initial overlaps.
     def spawn(self, kind, hazards):
         image = self.images[kind]
         margin = image.get_height() // 2 + 12
         for _ in range(8):
-            rect = image.get_rect(center=(WINDOWWIDTH + 50,
-                random.randint(CEILING + margin, FLOOR - margin)))
+            rect = image.get_rect(center=(WINDOWWIDTH + 50, random.randint(CEILING + margin, FLOOR - margin)))
             occupied = [h.rect for h in hazards] + [i['rect'] for i in self.items]
             if not any(rect.colliderect(r.inflate(16, 16)) for r in occupied):
                 self.items.append({'kind': kind, 'rect': rect, 'x': float(rect.centerx)})
@@ -103,8 +98,7 @@ class BonusSpawner:
 
     # bonus.6: Update in seconds; do not call during pause or transitions.
     def update(self, player_rect, player_mask, speed, hazards, dt, world, blocked=False):
-        self.active = {k: remaining - dt for k, remaining in self.active.items()
-                       if remaining > dt}
+        self.active = {k: remaining - dt for k, remaining in self.active.items() if remaining > dt}
         if not blocked:
             for kind, definition in self.definitions.items():
                 if world not in definition['worlds']:
@@ -114,16 +108,14 @@ class BonusSpawner:
                     continue
                 self.timers[kind] = max(0.0, self.timers[kind] - dt)
                 if self.timers[kind] <= 0 and not any(i['kind'] == kind for i in self.items):
-                    self.timers[kind] = (random.uniform(*definition['interval'])
-                                        if self.spawn(kind, hazards) else 0.5)
+                    self.timers[kind] = (random.uniform(*definition['interval']) if self.spawn(kind, hazards) else 0.5)
         collected = []
         for item in self.items[:]:
             item['x'] -= speed * dt
             rect = item['rect']
             rect.centerx = round(item['x'])
             offset = (rect.x - player_rect.x, rect.y - player_rect.y)
-            if (rect.colliderect(player_rect)
-                    and player_mask.overlap(self.masks[item['kind']], offset) is not None):
+            if (rect.colliderect(player_rect) and player_mask.overlap(self.masks[item['kind']], offset) is not None):
                 self.collect(item['kind'])
                 collected.append(item['kind'])
                 self.items.remove(item)
@@ -135,8 +127,5 @@ class BonusSpawner:
     def draw(self, screen):
         for item in self.items:
             if item['kind'] == 'beer':
-                screen.blit(
-                    self.beer_glow,
-                    self.beer_glow.get_rect(center=item['rect'].center)
-                )
+                screen.blit(self.beer_glow, self.beer_glow.get_rect(center=item['rect'].center))
             screen.blit(self.images[item['kind']], item['rect'])
