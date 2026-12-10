@@ -24,16 +24,16 @@ class BonusSpawner:
             pygame.draw.line(self.beer_glow, (255, 239, 147), (x, y - 4), (x, y + 4))
         self.reset()
 
-    # bonus.2: New game: reset items, counters, and effects.
+    # bonus.2: New game: reset items, timers, counters, and effects.
     def reset(self):
         self.counts = {kind: 0 for kind in self.definitions}
         self.active = {}
+        self.timers = {kind: random.uniform(*definition['interval']) for kind, definition in self.definitions.items()}
         self.clear()
 
-    # bonus.3: Transition: clear items while keeping collected counts and active effects.
+    # bonus.3: Transition: remove visible items without changing timers or effects.
     def clear(self):
         self.items = []
-        self.timers = {k: random.uniform(*d['interval']) for k, d in self.definitions.items()}
 
     @property
     def pots(self):

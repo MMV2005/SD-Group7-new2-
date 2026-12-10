@@ -120,7 +120,7 @@ def show_menu(window, high_score=0, last_score=None, sound_enabled=True, coins=0
                     ("CANNON", "Pub launcher: a horizontal beam fires after a brief warning.", "shooters/bear_launcher.png"),
                     ("FLAME", "Cave launcher: avoid its horizontal fire beam while it is active.", "shooters/dragon_head.png"),
                     ("COIN", "Adds 1 coin to your run total; an active beer makes it 2.", "bonus/gold_coin.png"),
-                    ("BEER PICKUP", "Pub only, doubles collected coins for 6s inverts gravity; recollect to refresh.", "bonus/guinness_pint.png"),
+                    ("BEER PICKUP", "Pub only, doubles collected coins and inverts gravity for 6s.", "bonus/guinness_pint.png"),
                     ("GOLD POT", "Collect 3 in the meadow, pub, or cave to unlock Gold City.", "bonus/pot_of_gold.png"),
                     ("CLOVER", "Collect, then press C to activate a 5 s shield; recollect to refresh.", "bonus/clover.png"),
                     ("MAGNET", "Attracts nearby coins for 6 s; recollect to refresh.", "bonus/magnet.png"),]
