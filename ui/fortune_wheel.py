@@ -33,7 +33,7 @@ class FortuneWheel:
     INPUT_DELAY = 0.6           # Ignore input immediately after death to prevent accidental spins.
     MIN_TURNS, MAX_TURNS = 4, 6 # Complete turns before the wheel stops.
     POINTER_TIP = 0.17          # Pointer tip position as a fraction of the image diameter.
-    PANEL_W = 800               # Panel width (px).
+    PANEL_W = 1100              # Panel width (px).
     PANEL_H = 150               # Panel height (px).
 
     # fortune_wheel.1: Load wheel images once before the game loop.
