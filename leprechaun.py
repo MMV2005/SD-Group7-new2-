@@ -4,23 +4,23 @@ from math import ceil
 import pygame
 import random
 import sys
-from game_strip import GameStrip
+from ui.game_strip import GameStrip
 from pygame.locals import KEYDOWN, KEYUP, K_c, K_ESCAPE, K_p, K_SPACE, MOUSEBUTTONDOWN, QUIT
-from coins import CoinSpawner
-from bonus import BonusSpawner
-from menu import show_menu
-from save_data import Profile
+from gameplay.coins import CoinSpawner
+from gameplay.bonus import BonusSpawner
+from ui.menu import show_menu
+from support.save_data import Profile
 from uuid import uuid4
-from game_over import show_game_over
+from ui.game_over import show_game_over
 from settings import *
-from gravity import JetpackPhysics
-from visuals import Visuals
-from entities import Hazard
-from worlds import next_hazard, next_gate, other_world
-from transitions import Transition
-from audio import Audio
-from pause_menu import show_pause
-from fortune_wheel import FortuneWheel
+from gameplay.gravity import JetpackPhysics
+from ui.visuals import Visuals
+from gameplay.entities import Hazard
+from gameplay.worlds import next_hazard, next_gate, other_world
+from ui.transitions import Transition
+from support.audio import Audio
+from ui.pause_menu import show_pause
+from ui.fortune_wheel import FortuneWheel
 
 def terminate():
     pygame.quit()

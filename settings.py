@@ -1,7 +1,7 @@
 """Shared configuration for the game. Distances use metres; screen coordinates use pixels."""
 from pathlib import Path
 
-from character_settings import *  # Other modules import character settings through this module.
+from support.character_settings import *  # Other modules import character settings through this module.
 
 # settings.1 — Locate resources relative to this file.
 # Use the folder containing settings.py, even when the game starts from another directory.
