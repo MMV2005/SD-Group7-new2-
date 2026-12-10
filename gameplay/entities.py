@@ -57,7 +57,7 @@ class Hazard:
         self.jet_rect = None
 
         if kind in ('barrel', 'fence'):
-            self.y = FLOOR - self.image.get_height() / 2 # Initialize the height of the object at half his height (center) up the floor.
+            self.y = FLOOR - self.image.get_height() / 2  # Align the object's bottom with the floor.
 
         if kind == 'barrel':
             self.vy = -self.bounce_speed  # Start the upward part of the bounce.
@@ -83,11 +83,8 @@ class Hazard:
             anchor = LAUNCHERS[self.kind][1]
             mouth_x, mouth_y = self.muzzle
 
-            self.rect = self.image.get_rect(
-                topleft=(
-                    round(mouth_x - self.image.get_width() * anchor[0]), 
-                    round(mouth_y - self.image.get_height() * anchor[1])))  ## Position the sprite so its muzzle lines up with the start of the jet.
-        
+            self.rect = self.image.get_rect(topleft=(round(mouth_x - self.image.get_width() * anchor[0]), round(mouth_y - self.image.get_height() * anchor[1])))  # Align the launcher muzzle with the jet origin.
+
         else:
             self.rect = self.image.get_rect(center=(round(self.x), round(self.y)))
             if (self.kind == 'fence' or (self.kind == 'rock' and self.shape == 'floor')):
@@ -116,8 +113,7 @@ class Hazard:
 
     @property
     def lock_time(self):
-        # Le verrouillage ne peut jamais dépasser la moitié de l'avertissement,
-        # sinon un JET_WARNING court supprimerait entièrement la phase de suivi.
+        # Limit the lock time to half the warning so short warnings still include tracking.
         return min(LAUNCHER_LOCK_SECONDS, JET_WARNING / 2)
 
     # entities.3 — Build the jet after the spawning rules have selected a firing height.
@@ -145,14 +141,14 @@ class Hazard:
             self.jet_surface.blit(self.jet_tile, (x, 0))
         self.jet_mask = pygame.mask.from_surface(self.jet_surface)
 
-    # entities.3b — Le lanceur suit la hauteur du joueur avant de se verrouiller.
+    # entities.3b — Track the player's height until the launcher locks.
     def track_player(self, player_rect, dt):
-        """Suit la hauteur du joueur : vitesse proportionnelle à l'écart, plafonnée."""
+        """Track the player's height at a proportional, capped vertical speed."""
         half = JET_HEIGHT / 2
         target = max(CEILING + half, min(FLOOR - half, player_rect.centery))
 
         gap = target - self.y
-        wanted = gap * 8   # gain de 8 par seconde
+        wanted = gap * 8  # Proportional tracking gain per second.
         wanted = max(-LAUNCHER_TRACK_SPEED, min(LAUNCHER_TRACK_SPEED, wanted))
 
         self.y += wanted * dt
@@ -177,8 +173,7 @@ class Hazard:
         self.age += dt
 
         if self.kind in ('cannon', 'flame'):
-            # Phase de suivi : de l'apparition jusqu'à (JET_WARNING - délai de verrouillage).
-            # Ensuite le lanceur est figé, ce qui laisse au joueur le temps de s'échapper.
+            # Track until the warning minus the lock time, then hold still to give the player time to react.
             if self.age < JET_WARNING - self.lock_time:
                 self.track_player(player_rect, dt)
 
@@ -209,13 +204,10 @@ class Hazard:
                 difference = player_rect.centery - self.y
                 maximum_move = 100 * dt  # The red goose can change height by at most 100 pixels per second.
 
-                self.y += max(-maximum_move, 
-                              min(maximum_move, difference))
+                self.y += max(-maximum_move,  min(maximum_move, difference))
 
                 half_height = self.image.get_height() / 2
-                self.y = max(
-                    CEILING + half_height, 
-                    min(FLOOR - half_height, self.y))
+                self.y = max(CEILING + half_height,  min(FLOOR - half_height, self.y))
 
         elif self.kind == 'bat':
             # The bat moves up and down by up to 32 pixels around its starting height.

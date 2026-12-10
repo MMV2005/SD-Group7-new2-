@@ -1,6 +1,6 @@
 import pygame
 
-from menu import FONTS_DIR, draw_text, load_image    
+from ui.menu import FONTS_DIR, draw_text, load_image
 
 def show_game_over(window, score, high_score):
     """Display a game-over panel over the frozen game."""
@@ -22,12 +22,8 @@ def show_game_over(window, score, high_score):
 
     panel_rect = panel.get_rect(center=(center_x, center_y))
 
-    replay_rect = replay_image.get_rect(
-        center=(center_x - 120, center_y + 80)
-    )
-    menu_rect = menu_image.get_rect(
-        center=(center_x + 120, center_y + 80)
-    )
+    replay_rect = replay_image.get_rect(center=(center_x - 120, center_y + 80))
+    menu_rect = menu_image.get_rect(center=(center_x + 120, center_y + 80))
     title_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 30)
     score_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 24)
     button_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 24)
@@ -61,12 +57,7 @@ def show_game_over(window, score, high_score):
 
             draw_text(window, "GAME OVER", (center_x, center_y - 80), title_font)
             draw_text(window, f"SCORE: {score}", (center_x, center_y - 20), score_font)
-            draw_text(
-                window,
-                f"HIGH SCORE: {high_score}",
-                (center_x, center_y + 15),
-                score_font,
-            )
+            draw_text(window, f"HIGH SCORE: {high_score}", (center_x, center_y + 15), score_font,)
 
             window.blit(replay_image, replay_rect)
             window.blit(menu_image, menu_rect)
