@@ -54,6 +54,7 @@ class Profile:
             self.data["selected"] = "classic"
         if not self.file.exists() or self.data != read_json(self.file):
             self._save()
+        self.unlock_distance_skins(self.high_score)
 
     def _save(self, **changes):
         # Write beside the destination, then replace it atomically to avoid partial profiles.
@@ -104,10 +105,19 @@ class Profile:
     def is_skin_available(self, skin):
         return skin in SKINS and (self.admin or skin in self.data["owned"])
 
+    def unlock_distance_skins(self, distance):
+        unlocked = [skin for skin, info in SKINS.items() if "unlock_distance" in info and distance >= info["unlock_distance"] and skin not in self.data["owned"]]
+        if unlocked:
+            self._save(owned=[*self.data["owned"], *unlocked])
+        return unlocked
+
     def buy_skin(self, skin):
         # Check ownership before looking up the price or changing the wallet.
         if self.is_skin_available(skin):
             return ""
+        unlock_distance = SKINS[skin].get("unlock_distance")
+        if unlock_distance is not None:
+            return f"Reach {unlock_distance:,} m to unlock".replace(",", "'")
         price = SKINS[skin]["price"]
         if self.wallet < price:
             return f"Need {price - self.wallet:,} more coins"

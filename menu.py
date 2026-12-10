@@ -110,7 +110,20 @@ def show_menu(window, high_score=0, last_score=None, sound_enabled=True, coins=0
     button_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 24)
     small_button_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 14)
 
-    rule_entries = [("BARREL", "Bounces off the floor in the meadow and pub; jump over it.", "obstacles/wooden_barrel.png"), ("FENCE", "Ground barrier in the meadow; fly over it to avoid a collision.", "obstacles/fence_0.png"), ("ROCKS", "Cave rocks can block the floor, ceiling, or middle of the path.", "obstacles/rock_spike_up.png"), ("GOOSE", "A meadow hazard that flies across your path; avoid contact.", "goose/goose_0.png"), ("RED GOOSE", "Appears after 450 m and follows your height until it passes.", "goose/red_goose_0.png"), ("BAT", "A cave hazard that moves up and down as it crosses the screen.", "bats/bat_1.png"), ("MUG HAZARD", "A spinning pub mug arcs downward after launch; avoid it.", "bonus/beer_mug.png"), ("CANNON", "Pub launcher: a horizontal beam fires after a brief warning.", "shooters/bear_launcher.png"), ("FLAME", "Cave launcher: avoid its horizontal fire beam while it is active.", "shooters/dragon_head.png"), ("COIN", "Adds 1 coin to your run total; an active beer makes it 2.", "bonus/gold_coin.png"), ("BEER PICKUP", "In the pub, doubles collected coins for 6 s; recollect to refresh.", "bonus/guinness_pint.png"), ("GOLD POT", "Collect 3 in the meadow, pub, or cave to unlock Gold City.", "bonus/pot_of_gold.png"), ("CLOVER", "Grants 5 s of collision protection; recollect to refresh the shield.", "bonus/clover.png"),]
+    rule_entries = [("FENCE", "Ground barrier in the meadow; fly over it to avoid a collision.", "obstacles/fence_0.png"),
+                    ("ROCKS", "Cave rocks can block the floor, ceiling, or middle of the path.", "obstacles/rock_spike_up.png"),
+                    ("BARREL", "Bounces off the floor in the meadow and pub; jump over it.", "obstacles/wooden_barrel.png"),
+                    ("GOOSE", "A meadow hazard that flies across your path; avoid contact.", "goose/goose_0.png"),
+                    ("RED GOOSE", "Appears after 450 m and follows your height until it passes.", "goose/red_goose_0.png"),
+                    ("BAT", "A cave hazard that moves up and down as it crosses the screen.", "bats/bat_1.png"),
+                    ("MUG HAZARD", "A spinning pub mug arcs downward after launch; avoid it.", "bonus/beer_mug.png"),
+                    ("CANNON", "Pub launcher: a horizontal beam fires after a brief warning.", "shooters/bear_launcher.png"),
+                    ("FLAME", "Cave launcher: avoid its horizontal fire beam while it is active.", "shooters/dragon_head.png"),
+                    ("COIN", "Adds 1 coin to your run total; an active beer makes it 2.", "bonus/gold_coin.png"),
+                    ("BEER PICKUP", "Pub only, doubles collected coins for 6s inverts gravity; recollect to refresh.", "bonus/guinness_pint.png"),
+                    ("GOLD POT", "Collect 3 in the meadow, pub, or cave to unlock Gold City.", "bonus/pot_of_gold.png"),
+                    ("CLOVER", "Collect, then press C to activate a 5 s shield; recollect to refresh.", "bonus/clover.png"),
+                    ("MAGNET", "Attracts nearby coins for 6 s; recollect to refresh.", "bonus/magnet.png"),]
     rendered_rule_entries = [(name, description, load_rule_icon(path, (34, 30))) for name, description, path in rule_entries]
 
     background = load_image("background", (960, 540))
@@ -172,7 +185,7 @@ def show_menu(window, high_score=0, last_score=None, sound_enabled=True, coins=0
         thumb_top = track.top + round(thumb_range * rules_scroll / max(1, max_rules_scroll))
         pygame.draw.rect(window, (238, 196, 123), pygame.Rect(track.left - 1, thumb_top, track.width + 2, thumb_height),)
 
-        draw_text(window, "SPACE: Hold to rise; release to fall. Avoid hazards. ESC: Quit.", (panel.centerx, 400), item_font,)
+        draw_text(window, "SPACE: Hold to rise; release to fall. P: Pause / resume. ESC: Quit.", (panel.centerx, 400), item_font,)
 
     previous_cursor_visibility = pygame.mouse.get_visible()
     pygame.mouse.set_visible(True)

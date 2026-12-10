@@ -117,8 +117,15 @@ def show_shop(window, profile, image_menu):
         label(f"{index + 1} / {len(skins)}", (480, 327), small, (229, 193, 123))
         left.draw(window)
         right.draw(window)
-        buy_label = "OWNED" if owned else f"BUY  {info['price']:,}".replace(",", "'")
-        button(buy, buy_label, not owned, not owned)
+        unlock_distance = info.get("unlock_distance")
+        can_buy = not owned and unlock_distance is None
+        if owned:
+            buy_label = "OWNED"
+        elif unlock_distance is not None:
+            buy_label = f"REACH {unlock_distance:,} M".replace(",", "'")
+        else:
+            buy_label = f"BUY  {info['price']:,}".replace(",", "'")
+        button(buy, buy_label, can_buy, can_buy)
         button(equip, "EQUIPPED" if equipped else "EQUIP", owned and not equipped, owned and not equipped)
         button(back, "MENU")
         admin_label = "Exit admin" if profile.admin else "Admin code"

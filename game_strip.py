@@ -19,9 +19,9 @@ HUD_TOP_MARGIN = 6          # Space between the screen top and the top of the HU
 BODY_BOTTOM = 215           # Bottom of the wooden body in the cropped reference bar (px).
 
 # --- game_strip.2: clover and pot state -----------------------------------
-CLOVER_TO_FIND, CLOVER_FOUND, CLOVER_USED = 'to_find', 'found', 'used'
-CLOVER_TEXT = {CLOVER_TO_FIND: 'To find', CLOVER_FOUND: 'Found!'}
-CLOVER_COLOR = {CLOVER_TO_FIND: (215, 215, 215), CLOVER_FOUND: (150, 255, 150)}
+CLOVER_TO_FIND, CLOVER_FOUND, CLOVER_USING, CLOVER_USED = 'to_find', 'found', 'using', 'used'
+CLOVER_TEXT = {CLOVER_TO_FIND: 'To find', CLOVER_FOUND: 'Found!', CLOVER_USING: 'Using'}
+CLOVER_COLOR = {CLOVER_TO_FIND: (215, 215, 215), CLOVER_FOUND: (150, 255, 150), CLOVER_USING: (150, 255, 150)}
 POT_MAX = 3                                     # Pot counter: 0/3, 1/3, ...
 
 # --- game_strip.3: slots (x1, y1, x2, y2) in hud_bar.png pixels ------------
@@ -141,7 +141,7 @@ class GameStrip:
         """
         screen.blit(self.image, self.pos)
 
-        if self.clover != CLOVER_FOUND:                 # Dim the icon until the clover is found.
+        if self.clover not in (CLOVER_FOUND, CLOVER_USING):  # Dim the icon until a shield charge is available.
             screen.blit(self.clover_dim, self.clover_pos)
 
         self._draw_text(screen, format_number(score), self.slots['score'])

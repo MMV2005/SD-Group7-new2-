@@ -197,6 +197,7 @@ def main():
 
                     distance += speed * dt * METERS_PER_PIXEL
                     score = int(distance)
+                    profile.unlock_distance_skins(distance)
 
                 visuals.scroll_background(world, speed * dt)
 

@@ -7,15 +7,12 @@ from character_settings import *  # Other modules import character settings thro
 # Use the folder containing settings.py, even when the game starts from another directory.
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / 'assets'                        # Join the project folder and the assets folder with the Path / operator.
-# Path reserved for the record file. This assignment alone does not save a score.
-RECORD_FILE = ROOT / 'record.json'
 
 # settings.2 — Window dimensions, target frame rate and playable vertical bounds.
 # Window width and height in pixels, followed by the target frames per second.
 WINDOWWIDTH, WINDOWHEIGHT, FPS = 960, 540, 60
 WIDTH, HEIGHT = WINDOWWIDTH, WINDOWHEIGHT                   # Short names used by modules that read the same window dimensions.
 CEILING, FLOOR = 90, 475                                    # Top and bottom of the playable area. Larger y values are lower on screen.
-TEXTCOLOR = (255, 255, 255)                                 # White text, expressed as red, green and blue values.
 
 # settings.3 — Horizontal speed (px/s), acceleration per metre and distance conversion.
 START_SPEED, MAX_SPEED = 300, 580                           # Initial and maximum scrolling speeds (px/s).
@@ -95,26 +92,17 @@ GOLD_SPEED = 500.0                                          # Scroll speed durin
 GOLD_COIN_INTERVAL = (1.7, 2.0)                             # Shorter delay between coin groups in the gold world (s).
 
 # settings.11 — Enabled pickups and their effects. Collecting a timed pickup refreshes its duration.
-GUINNESS_TIME = 8.0                                         # Duration of the beer's double-coin effect (s).
+GUINNESS_TIME = 6.0                                         # Duration of the beer's double-coin et inverted gravity effect (s).
 CLOVER_TIME = 5.0                                           # Duration of the clover shield (s).
 MAGNET_SECONDS = 6.0
 MAGNET_PULL_SPEED = 1250
 # Keep single-world entries as tuples; the trailing comma in ('pub',) is significant.
 BONUS_DEFINITIONS = {'magnet': {'enabled': True, 'file': ASSETS / 'bonus' / 'magnet.png', 'size': (46, 46), 'interval': (14.0, 20.0), 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'magnet', 'duration': MAGNET_SECONDS,}, 'pot': {'enabled': True, 'file': POT_FILE, 'size': POT_SIZE, 'interval': POT_SPAWN_INTERVAL, 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'count', 'limit': POT_REQUIRED,}, 'beer': {'enabled': True, 'file': ASSETS / 'bonus' / 'guinness_pint.png', 'size': (44, 48), 'interval': (12.0, 18.0), 'worlds': ('pub',), 'effect': 'coin_multiplier', 'duration': GUINNESS_TIME, 'value': 2,}, 'clover': {'enabled': True, 'file': ASSETS / 'bonus' / 'clover.png', 'size': (44, 44), 'interval': (15.0, 22.0), 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'shield', 'duration': CLOVER_TIME,}}
 
-# settings.12 — Reserved tuning values retained for compatibility; unused by the current game loop.
-ITEM_INTERVAL = (8.0, 12.0)
 # Preserve the effective magnet ellipse: the later assignment used 180 × 110 px, not 300 × 200 px.
 MAGNET_RX, MAGNET_RY, MAGNET_OFFSET = 180, 110, 45
-REVIVE_COSTS = (50, 100)                                    # Reserved prices for the first and second revives, in coins.
-POT_TIME = 7.0
-PAIR_DISTANCE = 800                                         # Older pair threshold (m). The active cap uses TWO_OBSTACLES_DISTANCE.
-MIN_REACTION_SECONDS = 0.80
-BARREL_BOUNCES = (220, 480)
-LAUNCHER_EVERY = 6                                          # Reserved obstacle count. The current spawn rules draw launchers randomly.
-LAUNCHER_BY_WORLD = {'pub': 'cannon', 'cave': 'flame'}
 
-# settings.13 — Fortune wheel shown just before Game Over.
+# settings.12 — Fortune wheel shown just before Game Over.
 WHEEL_GOLD_VISITS_REQUIRED = 1                       # Gold-world visits per run required to show the wheel.
 WHEEL_DIAMETER = 400                                 # Wheel diameter on screen (px).
 WHEEL_JACKPOT_COINS = 300                            # Coins awarded by the jackpot, in addition to the revive.

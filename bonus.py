@@ -80,7 +80,9 @@ class BonusSpawner:
 
     @property
     def clover_status(self):
-        if self.remaining('clover') > 0 or self.counts.get('clover', 0) > 0:
+        if self.remaining('clover') > 0:
+            return 'using'
+        if self.counts.get('clover', 0) > 0:
             return 'found'
         return 'to_find'
 
