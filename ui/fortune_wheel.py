@@ -53,7 +53,7 @@ class FortuneWheel:
         # Use fonts that match the main menu.
         self.title_font = pygame.font.Font(str(FONTS_DIR / "press_start.ttf"), 20)
         self.hint_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 24)
-        self.result_font = pygame.font.Font(str(FONTS_DIR / "pixelify.ttf"), 24)
+        self.result_font = pygame.font.Font(str(FONTS_DIR / "tiny5_duo.ttf"), 24)
         self.reset()
 
         # Reuse the wooden panel artwork from the main menu.
