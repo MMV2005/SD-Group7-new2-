@@ -9,10 +9,10 @@ import sys
 
 import pygame
 from pygame.locals import *
-from menu import FONTS_DIR, MENU_ASSETS_DIR, MENU_ASSETS_DIR, draw_text, load_image
+from ui.menu import FONTS_DIR, MENU_ASSETS_DIR
 
 from settings import (ASSETS, WINDOWWIDTH, WINDOWHEIGHT, FPS, WHEEL_DIAMETER, WHEEL_SEGMENTS)
-from sprite_assets import resolve_image_path
+from support.sprite_assets import resolve_image_path
 
 # Chaque segment occupe le même angle (45 degrés pour 8 segments).
 SEGMENT_ANGLE = 360 / len(WHEEL_SEGMENTS)
@@ -143,7 +143,7 @@ class FortuneWheel:
             p = min(self.spin_t / self.SPIN_SECONDS, 1.0)
             eased = 1 - (1 - p) ** 3          # ease-out cubique : rapide au début, lent à la fin
             self.angle = self.start_angle + (self.target_angle - self.start_angle) * eased
-            if progress >= 1.0:
+            if p >= 1.0:
                 self.angle = self.target_angle
                 self._resolve()
                 self.result_t = 0.0
