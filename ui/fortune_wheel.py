@@ -35,7 +35,7 @@ class FortuneWheel:
     INPUT_DELAY = 0.6           # touches ignorées à l'apparition (évite le spam d'espace en mourant)
     MIN_TURNS, MAX_TURNS = 4, 6 # tours complets avant l'arrêt
     POINTER_TIP = 0.17          # hauteur de la POINTE du pointeur (fraction du diamètre depuis le haut de l'image)
-    PANEL_W = 1100               # largeur des panneaux (px)
+    PANEL_W = 1100              # largeur des panneaux (px)
     PANEL_H = 150               # hauteur des panneaux (px)
 
     # fb.1 : Chargement des images une seule fois (à appeler avant la boucle du jeu).
