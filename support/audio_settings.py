@@ -19,6 +19,7 @@ GAMEOVER_VOLUME = 1.0
 PICKUP_VOLUME = 1
 PICKUP_COOLDOWN_MS = 60
 
-# One-shot sound effects stored directly in assets/.
-GAMEOVER_SOUND = ASSETS / "gameover.mp3"
-PICKUP_SOUND = ASSETS / "pickup.mp3"
+# One-shot sound effects stored in assets/sound/others/.
+OTHERS_SOUND_DIR = ASSETS / "sound" / "others"
+GAMEOVER_SOUND = OTHERS_SOUND_DIR / "gameover.mp3"
+PICKUP_SOUND = OTHERS_SOUND_DIR / "pickup.mp3"
