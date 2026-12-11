@@ -63,6 +63,7 @@ def main():
             audio.set_enabled(sound_enabled)
             audio.play("menu")
             sound_enabled = show_menu(windowSurface, high_score=topScore, last_score=last_score, sound_enabled=sound_enabled, profile=profile)
+            pygame.mouse.set_pos((WINDOWWIDTH - 1, 0))
 
         visuals.set_skin(profile.active_skin)
 
@@ -362,6 +363,8 @@ def main():
 
             # main.14: End the run after a collision.
             if collision:
+                audio.play_game_over()
+
                 # Show the wheel once after the required number of Gold City visits.
                 if gold_visits >= WHEEL_GOLD_VISITS_REQUIRED and not wheel_used:
                     wheel_used = True
@@ -376,6 +379,7 @@ def main():
                         gravity.reset(playerRect.centery)
                         if 'clover' in bonuses.definitions:
                             bonuses.collect('clover')            # Keep the HUD shield indicator visible.
+                        audio.play(world)
                         continue
 
                 topScore = max(topScore, score)
@@ -386,9 +390,6 @@ def main():
             open_main_menu = leave_action == "menu"
             continue
         
-        # Stop the music and play the Game Over sound through audio.py.
-        audio.play_game_over()
-
         # Save the latest score and update the session record.
         last_score = score
         profile.finish_run(run_id, coin_count, score)
