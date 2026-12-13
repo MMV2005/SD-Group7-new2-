@@ -1,8 +1,7 @@
-"""World selection and obstacle spawning rules."""
+# World selection and obstacle spawning rules.
 import random
-
 from gameplay.entities import Hazard
-from settings import (WIDTH, PORTAL_MIN, PORTAL_MAX, MEADOW_HEIGHTS, PUB_HEIGHTS, LAUNCHER_MIN_DISTANCE, TWO_OBSTACLES_DISTANCE, THREE_OBSTACLES_DISTANCE, OBSTACLE_GAP_MIN, OBSTACLE_GAP_SECONDS, LAUNCHER_MIX_DISTANCE, MAX_LAUNCHERS, LAUNCHER_VERTICAL_GAP)
+from settings import *
 
 
 # worlds.1 — Display names and destinations available through ordinary portals.
@@ -12,10 +11,12 @@ NORMAL_WORLDS = ("meadow", "pub", "cave")
 
 # worlds.2 — Schedule the next portal by adding a random distance in metres.
 def next_gate(distance):
+    # Add a randomized interval to schedule the next ordinary portal.
     return distance + random.randint(PORTAL_MIN, PORTAL_MAX)
 
 # Exclude the current world so a portal always changes the scenery.
 def other_world(current):
+    # Exclude the current world so the portal always changes the scenery.
     return random.choice([world for world in NORMAL_WORLDS if world != current])
 
 # worlds.3 — Portal position and destination. The current main loop tracks these directly.
@@ -25,10 +26,12 @@ class Portal:
         self.destination = destination
 
     def update(self, dt, speed):
+        # Move the portal left according to the current world's scroll speed.
         self.x -= speed * dt  # Convert speed in pixels per second to distance travelled this frame.
 
 # worlds.4 — Draw a candidate. Repeated entries give a type more weight.
 def new_hazard(world, distance):
+    # Choose a hazard type, placement height, and visual variant for this world.
     if world == 'meadow':
         # Two goose entries out of four give the ordinary goose a 50% chance initially.
         choices = ['barrel', 'fence', 'goose', 'goose']
@@ -58,10 +61,9 @@ def new_hazard(world, distance):
 
     return Hazard(kind, y, shape, random.randrange(4))  # Create the candidate. Fence variants are numbered 0 to 3.
 
-
 # worlds.5 — Return an allowed candidate, or None so the main loop can retry.
 def next_hazard(world, distance, hazards, speed):
-    """Return a permitted hazard candidate, or None when spawning must wait."""
+    # Return an allowed candidate, or None when current spawn rules require a wait.
     if world == "gold":  # Keep the bonus world free of hazards.
         return None
 

@@ -2,7 +2,6 @@ import pygame
 
 from ui.menu import FONTS_DIR, draw_text, load_image
 
-
 # --- Layout settings -------------------------------------------------------
 # Positions and widths are fractions of the visible panel
 # (0.0 = top/left edge, 1.0 = bottom/right edge).
@@ -18,27 +17,17 @@ TITLE_SIZE = 28
 RESUME_FONT_SIZE = 30
 BOTTOM_FONT_SIZE = 22
 
-
 def crop_visible(image):
-    """Remove transparent margins from an image.
-
-        get_bounding_rect() returns the smallest rectangle containing visible pixels
-        (alpha >= 100). Cropping to those bounds sizes and positions visible artwork.
-    """
+    # Crop to visible pixels (alpha >= 100) to size and position artwork accurately.
     return image.subsurface(image.get_bounding_rect(min_alpha=100)).copy()
 
-
 def fit_width(image, width):
-    """Resize an image to a given width while preserving its aspect ratio."""
+    # Resize an image to a given width while preserving its aspect ratio.
     ratio = image.get_height() / image.get_width()
     return pygame.transform.scale(image, (int(width), int(width * ratio)))
 
-
 def show_pause(window):
-    """Display the pause menu over the frozen game.
-
-    Return "resume", "restart", or "menu".
-    """
+    # Display the pause menu over the frozen game and return the selected action.
 
     clock = pygame.time.Clock()
     center_x, center_y = window.get_rect().center

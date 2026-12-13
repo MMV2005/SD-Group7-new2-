@@ -1,10 +1,9 @@
-"""Obstacle movement, animation and pixel-mask collisions."""
+# Obstacle movement, animation, and pixel-mask collision handling.
 import math
 import random
 import pygame
 
 from settings import *
-
 
 # entities.1 — Shared resources and per-obstacle state.
 class Hazard:
@@ -15,6 +14,7 @@ class Hazard:
 
     @classmethod
     def configure(cls, frames, masks, jets):
+        # Share loaded sprite data across every hazard instance.
         cls.frames_by_kind = frames
         cls.masks_by_kind = masks
         cls.jet_images = jets
@@ -83,7 +83,10 @@ class Hazard:
             anchor = LAUNCHERS[self.kind][1]
             mouth_x, mouth_y = self.muzzle
 
-            self.rect = self.image.get_rect(topleft=(round(mouth_x - self.image.get_width() * anchor[0]), round(mouth_y - self.image.get_height() * anchor[1])))  # Align the launcher muzzle with the jet origin.
+            # Align the launcher muzzle with the jet origin.
+            self.rect = self.image.get_rect(
+                topleft=(round(mouth_x - self.image.get_width() * anchor[0]), round(mouth_y - self.image.get_height() * anchor[1]))
+            )
 
         else:
             self.rect = self.image.get_rect(center=(round(self.x), round(self.y)))
@@ -118,7 +121,7 @@ class Hazard:
 
     # entities.3 — Build the jet after the spawning rules have selected a firing height.
     def prepare_jet(self):
-        """Scale the visible jet tile to a fixed height and anchor the beam at the muzzle."""
+        # Scale the visible jet tile to a fixed height and anchor the beam at the muzzle.
         source = self.jet_images[self.kind]
         # Find the visible part of the source image before scaling its height.
         bounds = source.get_bounding_rect(min_alpha=20)
@@ -133,7 +136,7 @@ class Hazard:
         self.refresh_jet()
 
     def refresh_jet(self):
-        """Scroll the repeating jet pattern and rebuild the mask from the visible pixels."""
+        # Scroll the repeating jet pattern and rebuild its mask from visible pixels.
         self.jet_surface.fill((0, 0, 0, 0))
         step = self.jet_tile.get_width() + max(0, LASER_TILE_GAP)
         phase = int(max(0.0, self.age - JET_WARNING) * LASER_SCROLL_SPEED) % step
@@ -143,7 +146,7 @@ class Hazard:
 
     # entities.3b — Track the player's height until the launcher locks.
     def track_player(self, player_rect, dt):
-        """Track the player's height at a proportional, capped vertical speed."""
+        # Follow the player's height using a proportional speed with a maximum limit.
         half = JET_HEIGHT / 2
         target = max(CEILING + half, min(FLOOR - half, player_rect.centery))
 
@@ -156,6 +159,7 @@ class Hazard:
 
     # entities.4 — Advance one simulation step, then select the matching image and mask.
     def update(self, dt, speed, player_rect):
+        # Use the first update for calculations that need the current player position.
         first_update = self.age == 0.0
 
         if first_update:
@@ -232,6 +236,7 @@ class Hazard:
 
     # entities.5 — Check rectangle overlap before testing individual mask pixels.
     def collides_with(self, player_rect, player_mask):
+        # Launcher bodies are visual only; their active beam supplies the hitbox.
         if self.kind in ('cannon', 'flame'):
             # Only the active jet can hit the player; its launcher body is decorative.
             if not self.firing or self.jet_mask is None:

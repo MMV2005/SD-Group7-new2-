@@ -1,11 +1,6 @@
-"""game_strip.py - HUD bar displayed at the top of the game.
-
-The bar shows, from left to right:
-    score | coins | clover (to find / found) | pot (0/3) | high score
-
-The bottom of the wooden bar is aligned with CEILING (settings.py), the player's
-upper limit. Small clovers extending below the bar are drawn over the scenery.
-"""
+# HUD bar displayed at the top of the game.
+# It shows score, coins, clover status, pot count, and high score from left to right.
+# The bar's bottom aligns with CEILING; clovers below it are drawn over the scenery.
 import pygame
 from settings import WINDOWWIDTH, WINDOWHEIGHT, CEILING, ASSETS
 from ui.transitions import RAINBOW
@@ -33,11 +28,9 @@ CLOVER_ICON = (887, 80, 987, 178)               # Clover icon, dimmed until foun
 TEXT_COLOR = (255, 255, 255)
 SHADOW_COLOR = (25, 12, 0)
 
-
 def format_number(n):
-    """Format an integer with the game's apostrophe thousands separator."""
+    # Use an apostrophe as the thousands separator throughout the HUD.
     return f"{n:,}".replace(',', "'")
-
 
 class GameStrip:
     def __init__(self):
@@ -93,7 +86,7 @@ class GameStrip:
         self._clover = CLOVER_TO_FIND if state == CLOVER_USED else state
 
     def reset(self):
-        """Reset HUD counters at the start of each run."""
+        # Clear pickup indicators and counters for a new run.
         self.clover = CLOVER_TO_FIND
         self.pot = 0
         self.pot_max = POT_MAX
@@ -106,7 +99,7 @@ class GameStrip:
 
     @staticmethod
     def _make_dim(icon):
-        """Replace green pixels with gray while preserving the wooden background."""
+        # Replace green pixels with gray while preserving the wooden background.
         for x in range(icon.get_width()):
             for y in range(icon.get_height()):
                 r, g, b, a = icon.get_at((x, y))
@@ -116,7 +109,7 @@ class GameStrip:
         return icon
 
     def _draw_text(self, screen, text, slot, color=TEXT_COLOR):
-        """Draw text centered on its visible pixels within a HUD slot."""
+        # Center visible glyph pixels and keep a small shadow for contrast.
         surf = self.font.render(text, True, color)
         shadow = self.font.render(text, True, SHADOW_COLOR)
         max_w = slot.width - 10
@@ -132,13 +125,8 @@ class GameStrip:
 
     # -- drawing -----------------------------------------------------------
     def draw(self, screen, score, coins, record):
-        """Draw the HUD last so its bar overlays all game objects.
-
-        score: current run score
-        coins: coins collected in this run
-        record: highest score
-        Clover and pot values come from self.clover and self.pot.
-        """
+        # Draw the HUD last so its bar overlays game objects.
+        # Score, coins, and record are supplied by the run; clover and pot are stored here.
         screen.blit(self.image, self.pos)
 
         if self.clover not in (CLOVER_FOUND, CLOVER_USING):  # Dim the icon until a shield charge is available.
