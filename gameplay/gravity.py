@@ -1,4 +1,6 @@
+# Frame-based jetpack movement with optional reversed gravity.
 from settings import CEILING, FLOOR, clamp
+
 class JetpackPhysics():
 
     def __init__(self, gravity=0.3, thrust=0.5, max_fall_speed=11, max_rise_speed=17):
@@ -13,26 +15,28 @@ class JetpackPhysics():
         self.velocity = 0.0  # vertical velocity (negative = upward)
 
     def reset(self, center_y):
-        """Call at the start of each game: resets at rest at the given height."""
+        # Start at the requested height with no velocity from the previous run.
+        # Preserve subpixel position while clearing any momentum from the previous run.
         self.y = float(center_y)
         self.velocity = 0.0
 
     def update(self, thrusting, sprite_height, inverted=False):
-        """Advance one frame and return the rounded vertical center for a pygame.Rect."""
+        # Advance one frame and return the rounded center coordinate for pygame.Rect.
 
         # Reverse both forces and their speed limits while the beer is active.
         direction = -1 if inverted else 1
+        # Thrust accelerates upward; otherwise gravity accelerates downward.
         acceleration = -self.thrust if thrusting else self.gravity
         self.velocity += direction * acceleration
+        # Swap the normal rise/fall limits when gravity is reversed.
         lower, upper = -self.max_rise_speed, self.max_fall_speed
         if inverted:
             lower, upper = -upper, -lower
         self.velocity = clamp(self.velocity, lower, upper)
-        # 3. Update the exact (floating-point) position
+        # Advance the exact (floating-point) position after clamping the velocity.
         self.y += self.velocity
 
-        # 4. Clamp to CEILING (90) and FLOOR (475): self.y is the center position,
-        #    so we keep half the sprite height as margin on each side
+        # Keep the player's center inside the playable bounds, accounting for sprite height.
         half = sprite_height / 2
         if self.y < CEILING + half:
             self.y = CEILING + half
@@ -41,5 +45,5 @@ class JetpackPhysics():
             self.y = FLOOR - half
             self.velocity = 0.0
 
-        # 5. Integer position for rendering and collisions
+        # Return an integer coordinate for rendering and rectangle collisions.
         return round(self.y)

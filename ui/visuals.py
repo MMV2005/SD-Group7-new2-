@@ -1,4 +1,4 @@
-"""Visuals - player 3-frame animation, loaded when Visuals() is created."""
+# Visuals loads player animation frames when Visuals() is created.
 import pygame, math, random
 from settings import *
 from support.character_settings import *
@@ -23,9 +23,9 @@ GOOSE_FRAMES_FOLDER = ASSETS / 'goose'
 PORTAL_FILE = ASSETS / 'transition' / 'portal.png'
 PORTAL_SIZE = (210, 425)              # On-screen portal size.
 
-
 class Visuals:
     def __init__(self, skin=PLAYER_SKIN):
+        # Load the selected player skin before initializing shared world assets.
         self.skin = None
         self.set_skin(skin)
 
@@ -38,7 +38,6 @@ class Visuals:
         portal = portal.subsurface(portal.get_bounding_rect(min_alpha=20))   # Crop transparent margins.
         self.portal_image = pygame.transform.scale(portal, PORTAL_SIZE)
 
-
         self.goose_frames = [load_image(str(GOOSE_FRAMES_FOLDER / f'goose_{i}.png')).convert_alpha() for i in range(2)]
         # Use one fixed mask because wing animation does not change the hitbox.
         self.goose_mask = pygame.mask.from_surface(self.goose_frames[0])
@@ -50,6 +49,7 @@ class Visuals:
     def set_skin(self, skin):
         if skin == self.skin:
             return
+        # Build aligned flight and walking frames for the requested skin.
         folder = skin_folder(skin)
         frame_start = SKINS[skin].get('frame_start', 0)
         paths = [folder / f'fly_{i}.png' for i in range(frame_start, frame_start + 3)]
@@ -66,6 +66,7 @@ class Visuals:
                 raise ValueError('All three flight frames must have the same dimensions.')
             self.walk_frames = self.load_walk_frames(folder, frame_start)
 
+        # Rebuild masks whenever the skin changes so collisions match its visible frames.
         self.fly_masks = [pygame.mask.from_surface(frame) for frame in self.fly_frames]
         self.walk_masks = [pygame.mask.from_surface(frame) for frame in self.walk_frames]
 
@@ -81,7 +82,8 @@ class Visuals:
 
     @staticmethod
     def load_matched_frames(paths, reference, walking=False, scale=1.0):
-        """Resize each source PNG once to its final size."""
+        # Resize each source PNG once to its final size.
+        # Measure visible sprite pixels to match the reference skin's overall silhouette.
         sources = []
         pixels = 0
         for path in paths:
@@ -97,6 +99,7 @@ class Visuals:
         if not pixels or not target:
             raise ValueError("Cannot calculate a scale from an empty sprite silhouette.")
         ratio = math.sqrt(target / pixels) * scale
+        # Apply one shared ratio before centering each pose on a common canvas.
         scaled = []
         for sprite in sources:
             size = (max(1, round(sprite.get_width() * ratio)), max(1, round(sprite.get_height() * ratio)))
@@ -116,11 +119,8 @@ class Visuals:
 
     @staticmethod
     def load_walk_frames(folder, start_index=0):
-        """Normalize three walking frames on a shared canvas.
-
-        Crop visible pixels (alpha >= 128), scale every pose uniformly, and align
-        their feet with the canvas bottom to avoid oversized source-image hitboxes.
-        """
+        # Crop visible pixels, scale all poses uniformly, and align their feet
+        # with the canvas bottom to keep animation hitboxes consistent.
         originals = []
         bounds = []
         for index in range(3):
@@ -134,6 +134,7 @@ class Visuals:
             originals.append(image)
             bounds.append(rect)
 
+        # Use the largest visible pose to determine one scale for the entire walk cycle.
         largest_w = max(rect.width for rect in bounds)
         largest_h = max(rect.height for rect in bounds)
         ratio = min(WALK_MAX_SIZE[0] / largest_w, WALK_MAX_SIZE[1] / largest_h)
@@ -153,15 +154,13 @@ class Visuals:
         return canvases
 
     def get_rect(self):
-        """Return the rectangle for the current player pose."""
+        # Return the rectangle matching the current player image.
         return self.image.get_rect()
 
     def set_player_mode(self, mode, old_rect=None):
-        """Switch between flying and walking while preserving the player's feet position.
-
-        Return a new pygame.Rect with the dimensions for the selected pose.
-        When old_rect is absent (initialization or a new run), do not reposition it.
-        """
+        # Switch movement poses while preserving the player's feet when a rect is supplied.
+        # Return a rect sized for the new pose, or None during initialization.
+        # Reject unsupported modes before switching the active frames and mask.
         if mode not in ('fly', 'walk'):
             raise ValueError(f"Unknown player movement mode: {mode}")
         if mode == self.mode:
@@ -184,7 +183,8 @@ class Visuals:
         return self.image.get_rect(midbottom=old_rect.midbottom)
 
     def update_pose(self):
-        """Select the animation frame and its matching collision mask."""
+        # Select the animation frame and its matching collision mask.
+        # Derive the frame index from elapsed time so animation is consistent across poses.
         elapsed = (pygame.time.get_ticks() - self.pose_started_at) / 1000
         if self.mode == 'walk':
             index = WALK_FRAME_SEQUENCE[int(elapsed * WALK_ANIMATION_FPS) % len(WALK_FRAME_SEQUENCE)]
@@ -195,7 +195,7 @@ class Visuals:
 
     @staticmethod
     def load_background(world):
-        """Load the image once, then align its ground line on FLOOR."""
+        # Load the image once, then align its ground line with FLOOR.
         filename, horizon = PANORAMAS[world]
         source = load_image(BACKGROUND_FOLDER / filename).convert()
         w, h = source.get_size()
@@ -212,7 +212,7 @@ class Visuals:
         return background.convert()
 
     def draw_background(self, screen, world='meadow'):
-        """Draw the background of the given world. Must be called BEFORE anything else each frame."""
+        # Draw the world background before any other scene elements each frame.
         background = self.backgrounds[world]
         # Use one integer offset so the two background sections meet without a gap.
         x = int(self.background_offsets[world])
@@ -223,26 +223,28 @@ class Visuals:
             screen.blit(background, (first, 0), (0, 0, width - first, background.get_height()))
 
     def reset_backgrounds(self):
+        # Return every world panorama to its starting scroll position.
         self.background_offsets = dict.fromkeys(PANORAMAS, 0.0)
 
     def scroll_background(self, world, movement):
+        # Advance one world's panorama and wrap when it reaches the end.
         width = self.backgrounds[world].get_width()
         offset = self.background_offsets[world] + movement * BACKGROUND_SCROLL_FACTOR
         self.background_offsets[world] = offset % width
 
     # visuals.5: Draw portals only in ordinary worlds.
     def draw_portal(self, screen, portal_x):
+        # Draw the portal over its fog curtain.
         draw_fog(screen, portal_x - 20)
         screen.blit(self.portal_image, self.portal_image.get_rect(center=(round(portal_x + 26), 282)))
 
-
     def reset_jet(self):
-        """Clear jet particles at the start of each run."""
+        # Clear jet particles at the start of each run.
         self.coins = []
         self.jet_accumulator = 0.0
 
     def update_jet(self, player_rect, thrusting):
-        """Create and advance jet particles once per frame."""
+        # Create and advance jet particles once per frame.
         dt = 1 / FPS    # Fixed time step from settings.
 
         # Emit JET_RATE particles per second, up to JET_MAX.
@@ -268,7 +270,7 @@ class Visuals:
         self.coins = [c for c in self.coins if c['life'] > 0 and c['y'] <= FLOOR]
 
     def draw_jet(self, screen):
-        """Draw the jet particles."""
+        # Draw the jet particles.
         for c in self.coins:
             # Shrink particles in proportion to their remaining lifetime.
             h = max(3, round(10 * c['life'] / c['initial']))
@@ -279,13 +281,15 @@ class Visuals:
             pygame.draw.ellipse(screen, COIN_EDGE, rect, 1)
 
     def draw_bonus_aura(self, screen, rect, shield, beer, magnet=0.0):
-        """Draw active bonus auras and effects behind any player skin."""
+        # Draw active bonus auras and effects behind any player skin.
         if not (shield or beer or magnet):
             return
+        # Draw all effects on a temporary transparent layer behind the player.
         radius = max(rect.width, rect.height) // 2 + 6
         size = 2 * radius + 12
         centre = size // 2
         layer = pygame.Surface((size, size), pygame.SRCALPHA)
+        # Use a distinct glow color for each active bonus combination.
         glow = (255, 170, 40) if beer else (72, 240, 119)
         if magnet:
             glow = (255, 52, 66)
@@ -312,21 +316,24 @@ class Visuals:
         screen.blit(layer, layer.get_rect(center=rect.center))
 
     def draw_player(self, screen, player_rect, shield=False, beer=0.0, magnet=0.0):
-        """Draw active auras, jet particles and the current player frame."""
+        # Draw active auras, jet particles, and the current player frame.
         self.draw_bonus_aura(screen, player_rect, shield, beer, magnet)
         self.draw_jet(screen)                  # Draw particles first so they appear behind the player.
         screen.blit(self.image, player_rect)
-    
+
     # visuals.14: Create and draw animated goose sprites.
     def get_goose_rect(self, center_x, center_y):
+        # Reuse the first frame's dimensions for the goose hitbox.
         return self.goose_frames[0].get_rect(center=(center_x, center_y))
 
     def draw_goose(self, screen, baddie):
+        # Select and draw the goose frame based on its elapsed lifetime.
         index = int(baddie['age'] * GOOSE_FPS) % 2
         screen.blit(self.goose_frames[index], baddie['rect'])
 
     # Load obstacle images and collision masks.
     def load_obstacles(self):
+        # Map each hazard kind to its source images, then create shared frames and masks.
         folder = ASSETS / 'obstacles'
         shooters_folder = ASSETS / 'shooters'
 
@@ -336,7 +343,7 @@ class Visuals:
         # visuals.15: Keep asset paths here and sprite dimensions in settings.py.
         paths = {'barrel': [folder / 'wooden_barrel.png'], 'mug': [ASSETS / 'bonus' / 'beer_mug.png'], 'rock_floor': [folder / 'rock_spike_up.png'], 'rock_ceiling': [folder / 'rock_spike_down.png'], 'rock_horizontal': [folder / 'floating_platform.png'], 'rock_vertical': [folder / 'stone_wall.png'], 'rock_diagonal': [folder / 'stone_bridge.png'], 'cannon': [shooters_folder / 'bear_launcher.png'], 'flame': [shooters_folder / 'dragon_head.png'],}
         paths.update({'goose': [GOOSE_FRAMES_FOLDER / f'goose_{i}.png' for i in range(2)], 'red_goose': [GOOSE_FRAMES_FOLDER / f'red_goose_{i}.png' for i in range(2)], 'bat': [ASSETS / 'bats' / f'bat_{i}.png' for i in (1, 2)],})
-        
+
         paths.update({f'fence_{i}': [folder / f'fence_{i}.png'] for i in range(len(FENCE_SIZES))})
         for key, filenames in paths.items():
             self.obstacle_frames[key] = load_frames(filenames, OBSTACLE_SIZES[key], trim=key not in LAUNCHERS)
@@ -353,9 +360,10 @@ class Visuals:
 
         for kind, filename in (('cannon', 'bear_laser.png'), ('flame', 'fire_ball.png'),):
             self.jet_images[kind] = load_image(str(shooters_folder / filename)).convert_alpha()
-        
+
     # Draw an obstacle, its warning, and its projectile beam.
     def draw_obstacle(self, screen, obstacle):
+        # Draw launcher warnings and beams before their launcher sprites.
         if obstacle.kind in ('cannon', 'flame'):
             mouth_x, mouth_y = obstacle.muzzle
 

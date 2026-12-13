@@ -4,7 +4,7 @@ import pygame
 from settings import *
 
 class CoinSpawner:
-    """Spawns coin patterns from the right side, handles pickup and drawing."""
+    # Spawn coin patterns from the right side, then handle pickup and drawing.
 
     PATTERNS = ('wave', 'circle', 'cross', 'zigzag')  # All available coin patterns
     GOLD_PATTERNS = ('gold_stream', 'gold_rain', 'gold_spiral', 'gold_arch')  # Patterns used in the gold world
@@ -19,13 +19,13 @@ class CoinSpawner:
         self.image = pygame.transform.smoothscale(image, (2 * RADIUS, 2 * RADIUS))
 
     def reset(self):
-        """Call at the start of each game."""
+        # Clear existing coins and choose a fresh pattern for the next run.
         self.coins.clear()  # Remove all existing coins
         self.timer = FPS  # Reset the spawning timer
         self.next_kind = random.choice(self.PATTERNS)  # Choose a new random pattern
 
     def _width(self, kind):
-        """Returns the horizontal size of a pattern in pixels."""
+        # Return the horizontal spawn width used to check for nearby hazards.
         if kind == 'circle':
             return 2 * CIRCLE_R + 2 * RADIUS  # Circle diameter + coin width
         if kind == 'cross':
@@ -43,7 +43,7 @@ class CoinSpawner:
         return COINS_PER_WAVE * SPACING  # Default width: wave pattern
 
     def _zone_is_free(self, baddies, kind):
-        """Checks whether the spawn area is free of hazards."""
+        # Check whether the full incoming pattern area is clear of hazards.
         # Create a rectangle covering the area where the pattern will appear
         zone = pygame.Rect(WINDOWWIDTH, 0, self._width(kind) + 100, WINDOWHEIGHT)
 
@@ -51,13 +51,13 @@ class CoinSpawner:
         return not any(zone.colliderect(b.rect) for b in baddies)
 
     def _add_coin(self, x, y):
-        """Creates one coin centered at the given coordinates."""
+        # Store a collision rectangle plus floating-point coordinates for smooth movement.
         rect = pygame.Rect(0, 0, 2 * RADIUS, 2 * RADIUS)  # Create its collision rectangle
         rect.center = (int(x), int(y))  # Position the rectangle around the coin's center
         self.coins.append({'rect': rect, 'x': float(x), 'y': float(rect.centery),})  # Store the exact position for smooth movement and magnet attraction.
 
     def _spawn_wave(self):
-        """Creates a wavy row of coins outside the screen."""
+        # Create a wavy row of coins just beyond the right edge of the screen.
         # Leave enough space for the wave and the coin radius to stay within the limits (ceiling and floor)
         margin = WAVE_AMPLITUDE + RADIUS
         y = random.randint(CEILING + margin, FLOOR - margin)  # Random vertical center
@@ -68,7 +68,7 @@ class CoinSpawner:
             self._add_coin(x, y + wave)  # Add the coin at its final position
 
     def _spawn_circle(self):
-        """Creates a circle of coins outside the screen."""
+        # Place coins evenly around a circular pattern outside the screen.
         # Position the center so the entire circle starts outside the right edge
         cx = WINDOWWIDTH + 30 + CIRCLE_R + RADIUS
 
@@ -83,7 +83,7 @@ class CoinSpawner:
             self._add_coin(x, y)
 
     def _spawn_cross(self):
-        """Creates a cross of five coins: one center coin and four arms."""
+        # Create a center coin and one coin at the end of each cross arm.
         # Position the center so the entire cross starts outside the right edge
         cx = WINDOWWIDTH + 30 + CROSS_UNIT + RADIUS
 
@@ -96,7 +96,7 @@ class CoinSpawner:
             self._add_coin(cx + dx * CROSS_UNIT, cy + dy * CROSS_UNIT)
 
     def _spawn_zigzag(self):
-        """Creates a zigzag row of coins outside the screen."""
+        # Alternate coin heights to form a zigzag outside the screen.
         # Keep all coins between the ceiling and the floor
         margin = ZIGZAG_AMPLITUDE + RADIUS
         y = random.randint(CEILING + margin, FLOOR - margin)  # Random vertical center
@@ -109,7 +109,7 @@ class CoinSpawner:
             self._add_coin(x, y + offset)
 
     def _spawn_gold_stream(self):
-        """Creates three dense horizontal rows of coins."""
+        # Create three dense horizontal rows for the gold-world coin stream.
         # Keep all three rows between the ceiling and the floor
         margin = 2 * RADIUS + 8
         y = random.randint(CEILING + RADIUS + margin, FLOOR - RADIUS - margin)
@@ -121,7 +121,7 @@ class CoinSpawner:
                 self._add_coin(x, coin_y)
 
     def _spawn_gold_rain(self):
-        """Creates a dense shower of coins across the playable area."""
+        # Distribute a grid of coins across the playable vertical range.
         columns = 9
         rows = 5
 
@@ -134,7 +134,7 @@ class CoinSpawner:
                 self._add_coin(x, y)
 
     def _spawn_gold_spiral(self):
-        """Creates a long spiral made of gold coins."""
+        # Use a sine curve to place coins along a long spiral-like path.
         count = 30
         center_y = (CEILING + FLOOR) // 2
 
@@ -145,7 +145,7 @@ class CoinSpawner:
             self._add_coin(x, y)
 
     def _spawn_gold_arch(self):
-        """Creates a large arch made of gold coins."""
+        # Raise the middle coins to form an arch while keeping both ends low.
         count = 20
         center_y = random.randint(CEILING + RADIUS + 120, FLOOR - RADIUS)
 
@@ -156,7 +156,7 @@ class CoinSpawner:
             self._add_coin(x, y)
 
     def _spawn(self, kind):
-        """Calls the generator corresponding to the selected pattern."""
+        # Dispatch to the generator for the selected normal or gold-world pattern.
         if kind == 'gold_stream':
             self._spawn_gold_stream()
         elif kind == 'gold_rain':
@@ -175,10 +175,7 @@ class CoinSpawner:
             self._spawn_wave()  # Default pattern
 
     def update(self, player_rect, speed, baddies, blocked=False, dt=1 / FPS, interval=COIN_INTERVAL, gold=False, magnet=False):
-        """
-        Updates spawning, movement, collection and removal.
-        Returns the number of coins collected during this frame.
-        """
+        # Update spawning, movement, collection, and removal; return this frame's pickups.
         # --- Spawn new patterns (paused when spawning is blocked) ---
         if not blocked:
             # Select the pattern family that matches the current world
@@ -224,6 +221,6 @@ class CoinSpawner:
         return collected  # Send the number of coins collected for this frame back to the game
 
     def draw(self, surface):
-        """Draws all active coins on the screen."""
+        # Draw every remaining coin at its current collision-rectangle position.
         for coin in self.coins:
             surface.blit(self.image, coin['rect'])  # Draw the sprite at its position

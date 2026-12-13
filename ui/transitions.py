@@ -1,4 +1,4 @@
-"""Transition effects that keep the portal visible until it leaves the screen."""
+# Transition effects keep the portal visible until it leaves the screen.
 # transitions.1: Module setup.
 from functools import lru_cache
 import math
@@ -51,7 +51,6 @@ class Transition:
     @classmethod
     def rainbow(cls, destination):
         return cls(destination, style='gold', start_x=WINDOWWIDTH, portal_x=None)
-
 
     # transitions.6: Calculate progress from zero to one.
     @property

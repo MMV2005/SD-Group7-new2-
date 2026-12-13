@@ -1,1 +1,1 @@
-"""Shared configuration, persistence, audio, and asset utilities."""
+# Shared configuration, persistence, audio, and asset utilities.

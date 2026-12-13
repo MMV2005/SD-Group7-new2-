@@ -1,4 +1,4 @@
-"""Game entry point: menu, gameplay loop, HUD, and world transitions."""
+# Game entry point: menu, gameplay loop, HUD, and world transitions.
 from math import ceil
 
 import pygame
@@ -23,10 +23,12 @@ from ui.pause_menu import show_pause
 from ui.fortune_wheel import FortuneWheel
 
 def terminate():
+    # Close pygame cleanly before exiting the application.
     pygame.quit()
     sys.exit()
 
 def main():
+    # Initialize shared game services before entering the menu and run loops.
     # Set up pygame, the window, and the mouse cursor.
     pygame.init()
     mainClock = pygame.time.Clock()
@@ -47,7 +49,6 @@ def main():
     # Provide the shared resources to all hazards.
     Hazard.configure(visuals.obstacle_frames, visuals.obstacle_masks, visuals.jet_images)
 
-
     topScore = profile.high_score
     last_score = profile.last_score
     sound_enabled = profile.sound_enabled
@@ -65,12 +66,13 @@ def main():
             sound_enabled = show_menu(windowSurface, high_score=topScore, last_score=last_score, sound_enabled=sound_enabled, profile=profile)
             pygame.mouse.set_pos((WINDOWWIDTH - 1, 0))
 
+        # Apply the currently selected skin before starting the next run.
         visuals.set_skin(profile.active_skin)
 
         # Apply the SOUND ON/OFF choice made in the menu.
         audio.set_enabled(sound_enabled)
         audio.stop_game_over()
-        
+
         # main.1: Reset the run and its starting world.
         run_id = uuid4().hex
         hazards = []
@@ -116,6 +118,7 @@ def main():
 
         # main.2: Run the gameplay loop.
         while True:
+            # Cap the loop to the configured frame rate and process input.
             mainClock.tick(FPS)
 
             # Use a fixed time step to preserve the existing physics.
@@ -185,7 +188,7 @@ def main():
                         next_portal = float('inf')
                     else:
                         next_portal = next_gate(distance)
-            
+
             # main.4: Advance gameplay only when no transition is active.
             else:
                 safe_timer = max(0.0, safe_timer - dt)
@@ -316,6 +319,7 @@ def main():
                     if gained > 0:
                         audio.play_pickup()
 
+            # Render the scene in layers, placing the HUD above gameplay objects.
             # main.10: Draw the current world's background.
             visuals.draw_background(windowSurface, world)
 
@@ -358,7 +362,6 @@ def main():
             if world == 'gold' and transition is None:
                 hud.draw_gold_timer(windowSurface, gold_remaining, GOLD_SECONDS)
 
-
             pygame.display.update()
 
             # main.14: End the run after a collision.
@@ -389,7 +392,7 @@ def main():
         if leave_action is not None:
             open_main_menu = leave_action == "menu"
             continue
-        
+
         # Save the latest score and update the session record.
         last_score = score
         profile.finish_run(run_id, coin_count, score)
@@ -400,7 +403,6 @@ def main():
 
         # Choose whether to open the main menu before the next game.
         open_main_menu = action == "menu"   
-
 
 if __name__ == "__main__":
     main()

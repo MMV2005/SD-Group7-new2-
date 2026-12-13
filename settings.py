@@ -1,4 +1,4 @@
-"""Shared configuration for the game. Distances use metres; screen coordinates use pixels."""
+# Shared configuration for the game. Distances use metres; screen coordinates use pixels.
 from pathlib import Path
 
 from support.character_settings import *  # Other modules import character settings through this module.
@@ -50,7 +50,7 @@ OBSTACLE_GAP_SECONDS = 0.60                                 # Multiply by scroll
 MEADOW_HEIGHTS = (130, 130, 175, 200, 285, 285, 365, 385)
 PUB_HEIGHTS = (130, 130, 130, 165, 200, 240, 285, 285, 365, 375)
 
-# settings.7 — Barrel acceleration (px/s²), scroll multiplier, upward impulse (px/s) and mug spin (deg/s).
+# settings.7 — Barrel acceleration (px/s²), scroll multiplier, upward impulse (px/s), and mug spin (deg/s).
 BARREL_GRAVITY = 800                                        # Downward acceleration applied during each barrel bounce (px/s²).
 BARREL_SPEED_RANGE = (0.85, 1.25)                           # A barrel moves at 85% to 125% of the world's scroll speed.
 BARREL_JUMP_RANGE = (220.0, 500.0)                          # Range of upward launch speeds drawn for a barrel bounce (px/s).
@@ -80,7 +80,21 @@ LAUNCHER_VERTICAL_GAP = 150                                 # Minimum distance b
 # Each width-height pair sets the bounds for one fence variant (px).
 FENCE_SIZES = ((112, 72), (208, 72), (112, 112), (208, 112))
 # Build fence_0 through fence_3 from the four sizes above.
-OBSTACLE_SIZES = {'goose': (100, 90), 'red_goose': (100, 90), 'bat': (85, 60), 'barrel': (80, 72), 'mug': (44, 48), 'rock_floor': (88, 143), 'rock_ceiling': (88, 143), 'rock_horizontal': (160, 60), 'rock_vertical': (52, 138), 'rock_diagonal': (145, 132), 'cannon': LAUNCHERS['cannon'][0], 'flame': LAUNCHERS['flame'][0], **{f'fence_{i}': size for i, size in enumerate(FENCE_SIZES)}}
+OBSTACLE_SIZES = {
+    'goose': (100, 90),
+    'red_goose': (100, 90),
+    'bat': (85, 60),
+    'barrel': (80, 72),
+    'mug': (44, 48),
+    'rock_floor': (88, 143),
+    'rock_ceiling': (88, 143),
+    'rock_horizontal': (160, 60),
+    'rock_vertical': (52, 138),
+    'rock_diagonal': (145, 132),
+    'cannon': LAUNCHERS['cannon'][0],
+    'flame': LAUNCHERS['flame'][0],
+    **{f'fence_{i}': size for i, size in enumerate(FENCE_SIZES)},
+}
 
 # settings.10 — Gold world: entry requirement, pot sprite, spawn timing and bonus-world pace.
 POT_REQUIRED = 3                                            # Number of pots needed to enter the gold world.
@@ -92,12 +106,17 @@ GOLD_SPEED = 500.0                                          # Scroll speed durin
 GOLD_COIN_INTERVAL = (1.7, 2.0)                             # Shorter delay between coin groups in the gold world (s).
 
 # settings.11 — Enabled pickups and their effects. Collecting a timed pickup refreshes its duration.
-GUINNESS_TIME = 6.0                                         # Duration of the beer's double-coin et inverted gravity effect (s).
+GUINNESS_TIME = 6.0                                         # Duration of the beer's double-coin and inverted-gravity effect (s).
 CLOVER_TIME = 5.0                                           # Duration of the clover shield (s).
-MAGNET_SECONDS = 6.0
-MAGNET_PULL_SPEED = 1250
+MAGNET_SECONDS = 6.0                                        # Duration of the coin magnet effect (s).
+MAGNET_PULL_SPEED = 1250                                    # Maximum speed at which attracted coins move toward the player (px/s).
 # Keep single-world entries as tuples; the trailing comma in ('pub',) is significant.
-BONUS_DEFINITIONS = {'magnet': {'enabled': True, 'file': ASSETS / 'bonus' / 'magnet.png', 'size': (46, 46), 'interval': (14.0, 20.0), 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'magnet', 'duration': MAGNET_SECONDS,}, 'pot': {'enabled': True, 'file': POT_FILE, 'size': POT_SIZE, 'interval': POT_SPAWN_INTERVAL, 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'count', 'limit': POT_REQUIRED,}, 'beer': {'enabled': True, 'file': ASSETS / 'bonus' / 'guinness_pint.png', 'size': (44, 48), 'interval': (12.0, 18.0), 'worlds': ('pub',), 'effect': 'coin_multiplier', 'duration': GUINNESS_TIME, 'value': 2,}, 'clover': {'enabled': True, 'file': ASSETS / 'bonus' / 'clover.png', 'size': (44, 44), 'interval': (15.0, 22.0), 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'shield', 'duration': CLOVER_TIME,}}
+BONUS_DEFINITIONS = {
+    'magnet': {'enabled': True, 'file': ASSETS / 'bonus' / 'magnet.png', 'size': (46, 46), 'interval': (14.0, 20.0), 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'magnet', 'duration': MAGNET_SECONDS,},
+    'pot': {'enabled': True, 'file': POT_FILE, 'size': POT_SIZE, 'interval': POT_SPAWN_INTERVAL, 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'count', 'limit': POT_REQUIRED,},
+    'beer': {'enabled': True, 'file': ASSETS / 'bonus' / 'guinness_pint.png', 'size': (44, 48), 'interval': (12.0, 18.0), 'worlds': ('pub',), 'effect': 'coin_multiplier', 'duration': GUINNESS_TIME, 'value': 2,},
+    'clover': {'enabled': True, 'file': ASSETS / 'bonus' / 'clover.png', 'size': (44, 44), 'interval': (15.0, 22.0), 'worlds': ('meadow', 'pub', 'cave'), 'effect': 'shield', 'duration': CLOVER_TIME,},
+}
 
 # Preserve the effective magnet ellipse: the later assignment used 180 × 110 px, not 300 × 200 px.
 MAGNET_RX, MAGNET_RY, MAGNET_OFFSET = 180, 110, 45
@@ -106,12 +125,21 @@ MAGNET_RX, MAGNET_RY, MAGNET_OFFSET = 180, 110, 45
 WHEEL_GOLD_VISITS_REQUIRED = 1                       # Gold-world visits per run required to show the wheel.
 WHEEL_DIAMETER = 400                                 # Wheel diameter on screen (px).
 WHEEL_JACKPOT_COINS = 300                            # Coins awarded by the jackpot, in addition to the revive.
-REVIVE_SAFE_SECONDS = 2.0
+REVIVE_SAFE_SECONDS = 2.0                            # Invulnerability and spawn delay after a wheel revive (s).
 
 # Keep this order aligned with the image, clockwise from the top.
 # A segment's probability is its weight divided by the sum of all weights (100).
-WHEEL_SEGMENTS = [{'label': '+50',     'kind': 'coins',   'value': 50,  'weight': 20}, {'label': '+1 Luck', 'kind': 'luck',    'value': 1,   'weight': 12}, {'label': '+100',    'kind': 'coins',   'value': 100, 'weight': 10}, {'label': 'Jackpot', 'kind': 'jackpot', 'value': WHEEL_JACKPOT_COINS, 'weight': 2}, {'label': 'Revive',  'kind': 'revive',  'value': 0,   'weight': 8}, {'label': '+25',     'kind': 'coins',   'value': 25,  'weight': 25}, {'label': '+1 Luck', 'kind': 'luck',    'value': 1,   'weight': 12}, {'label': '+75',     'kind': 'coins',   'value': 75,  'weight': 11},]
+WHEEL_SEGMENTS = [
+    {'label': '+50', 'kind': 'coins', 'value': 50, 'weight': 20},
+    {'label': '+1 Luck', 'kind': 'luck', 'value': 1, 'weight': 12},
+    {'label': '+100', 'kind': 'coins', 'value': 100, 'weight': 10},
+    {'label': 'Jackpot', 'kind': 'jackpot', 'value': WHEEL_JACKPOT_COINS, 'weight': 2},
+    {'label': 'Revive', 'kind': 'revive', 'value': 0, 'weight': 8},
+    {'label': '+25', 'kind': 'coins', 'value': 25, 'weight': 25},
+    {'label': '+1 Luck', 'kind': 'luck', 'value': 1, 'weight': 12},
+    {'label': '+75', 'kind': 'coins', 'value': 75, 'weight': 11},
+]
 
 def clamp(number, minimum, maximum):
-    """Return the nearest bound when the number lies outside the interval."""
+    # Keep a value within the inclusive interval [minimum, maximum].
     return max(minimum, min(maximum, number))
