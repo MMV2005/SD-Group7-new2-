@@ -5,11 +5,10 @@
   ],
   "selected": "classic",
   "scores": [
-    105,
     0
   ],
-  "last_score": 105,
-  "last_run": "8016a7a892a74018b6bdc0cb0bf0cc7e",
+  "last_score": 0,
+  "last_run": 0,
   "sound": true,
   "admin": false,
   "admin_skin": null,
